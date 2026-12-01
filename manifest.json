@@ -1426,6 +1426,27 @@
         "/Game/Items/Datatables/LootQuotaData"
       ]
     },
+    "9562734": {
+      "version": "11.00",
+      "pak": "ServerAssets-11.00-CL-9562734.pak",
+      "url": "https://github.com/PongooDev/Core-ServerAssets/releases/download/cl-9562734/ServerAssets-11.00-CL-9562734.pak",
+      "sha256": "a1234c85850e8be462835edc22c5e163d64d8a2f8022bd70be77c480afa376dd",
+      "size": 911667732,
+      "sig": {
+        "file": "ServerAssets-11.00-CL-9562734.sig",
+        "url": "https://github.com/PongooDev/Core-ServerAssets/releases/download/cl-9562734/ServerAssets-11.00-CL-9562734.sig",
+        "sha256": "62b234c08f94c2990570c0cc3b8b0327582f1f5ea0d8444238e0fe4b757ec75b",
+        "size": 55712
+      },
+      "contents": [
+        "/Game/AIDirector/AIDirector_Fortnite",
+        "/Game/Athena/Maps/Athena_EmptyTest",
+        "/Game/Maps/Apollo_Nav_Gameplay",
+        "/Game/Items/Datatables/LootTierData_Client",
+        "/Game/Items/Datatables/LootPackages_Client",
+        "/Game/Items/Datatables/LootQuotaData"
+      ]
+    },
     "9603448": {
       "version": "11.00",
       "pak": "ServerAssets-11.00-CL-9603448.pak",
