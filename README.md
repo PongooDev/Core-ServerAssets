@@ -359,13 +359,20 @@ maps (such as `Athena_Terrain`) were 568 MB of the pak. Two kinds of level are k
   with built tiles count (`"navMeshLevelMinTiles": 1`): a navmesh actor nothing was built into, as in many Save the
   World zones, is no reason to replace a level. `report.txt` lists every navmesh actor with its tiles, and `verify`
   notes the kept levels that hold console lighting or PhysX data.
+  **A level with render data a PC client can't load is not kept** (`navMeshLevelRefuseExportClasses`, rules
+  version 5): shader maps (materials, landscape material instances), textures (lightmaps included), meshes,
+  landscape, particles, audio and fonts. The PC copy is used for it. 10.40's PS4 `Athena_Crucible` (landscape and its
+  material instances) replaced the PC level for a host's own game, and the client stopped on The Combine with
+  `FShaderResource::InitRHI got platform SF_PS4 but it is not compatible with PCD3D_SM5`
+  ([CoreV2 #829](https://github.com/PongooDev/CoreV2/issues/829)). `verify` fails a pak from older rules that still
+  has such a level; run `filter` on it.
 - **The levels in `keepLevelPaths`** in `rules.json`: `Athena_LocationVolumes` and `Athena_GameplayActors`, which
   carry server-only POI volumes the PC cook strips. Add a `/Game/...` level name there to keep another.
 
 To keep every map, pass `--include-maps` or set `"includeMaps": true` in `rules.json`; platform-cooked levels without
 a navmesh are still left out. `report.txt` says how many maps were left out and their size.
 
-The rules are in `rules.json` next to the exe (version 4); each list is explained at its top. `report.txt` shows,
+The rules are in `rules.json` next to the exe (version 5); each list is explained at its top. `report.txt` shows,
 per rule, how many packages it dropped with an example, and lists the data classes no rule names yet. Packages of an
 unlisted class are kept.
 

@@ -1,5 +1,5 @@
 {
-  "version": 4,
+  "version": 5,
 
   "_readme": [
     "Which files ServerAssetsExtractor puts in the pak. Edit this file and run the tool again; no rebuild is needed",
@@ -17,7 +17,9 @@
     "AthenaNavMesh or FortNavMesh, or a navmesh data chunk, with built tiles in it) is kept whole, with its bulk data,",
     "whatever else it holds.",
     "The server needs the built navmesh and the PC cook can lack it (6.20's Deimos_Gameplay has the fiends' navmesh",
-    "only in the console cook), so such a level overrides the PC copy, console lighting, PhysX or meshes and all.",
+    "only in the console cook), so such a level overrides the PC copy, console lighting or PhysX data and all. Not a",
+    "level with an export of a navMeshLevelRefuseExportClasses class (rules version 5): a PC client can't render a",
+    "console shader map, texture, mesh or landscape, so the PC copy is used.",
     "Next, excludeExportClasses: a package with an export of one of those classes anywhere in it (the main export or",
     "any other, such as a level's lighting data) is left out, and so is a package with a .ubulk/.uptnl when",
     "excludeBulkData is true. These are cooked per platform. Nothing but keepNavMeshLevels can keep such a package,",
@@ -205,11 +207,42 @@
     "*PipelineCache*"
   ],
 
-  "_maps": "Maps are left out by default: a server loads whole maps from the game's own paks, and a console copy would replace the PC level (its meshes, lights and the rest) for a player sharing the build folder. Kept anyway: the levels in keepLevelPaths, which hold server-only data the PC cook strips. Add a /Game/... level name (no extension, * allowed) to keepLevelPaths to keep one more level with server-only data. Also kept, before every other rule: levels with built navigation data (keepNavMeshLevels, true again since rules version 4). The server needs the built navmesh, and the PC cook can lack it: 6.20 to 6.30's Deimos_Gameplay has the fiends' AthenaNavMesh (66 MB of tiles) only in the console cook. Such a level overrides the PC copy, with any console lighting or PhysX data inside it. A separate *_BuiltData package (MapBuildDataRegistry) is never kept. Set includeMaps to true (or pass --include-maps) to keep every map; excludeExportClasses still applies to the levels without navigation data.",
+  "_maps": "Maps are left out by default: a server loads whole maps from the game's own paks, and a console copy would replace the PC level (its meshes, lights and the rest) for a player sharing the build folder. Kept anyway: the levels in keepLevelPaths, which hold server-only data the PC cook strips. Add a /Game/... level name (no extension, * allowed) to keepLevelPaths to keep one more level with server-only data. Also kept, before every other rule: levels with built navigation data (keepNavMeshLevels, true again since rules version 4). The server needs the built navmesh, and the PC cook can lack it: 6.20 to 6.30's Deimos_Gameplay has the fiends' AthenaNavMesh (66 MB of tiles) only in the console cook. Such a level overrides the PC copy, with any console lighting or PhysX data inside it, but not with render data a PC client can't load (navMeshLevelRefuseExportClasses, rules version 5). A separate *_BuiltData package (MapBuildDataRegistry) is never kept. Set includeMaps to true (or pass --include-maps) to keep every map; excludeExportClasses still applies to the levels without navigation data.",
   "includeMaps": false,
   "keepNavMeshLevels": true,
   "_navMeshLevelMinTiles": "The built Recast tiles a level's navmesh exports must hold for keepNavMeshLevels to keep it. 1: a navmesh actor nothing was built into (many Save the World zones have one, with 0 tiles, and the PC level has the same) doesn't count. 0: any navmesh export counts.",
   "navMeshLevelMinTiles": 1,
+  "_navMeshLevelRefuseExportClasses": "Rules version 5. A level with built navigation data and an export of one of these classes is NOT kept for its navmesh; excludeExportClasses then leaves it out and the PC copy is used. These are what a PC client can't render from a console cook: shader maps (materials, landscape material instances), textures (including lightmaps), meshes, landscape, particles, audio, fonts. A shared install's client loads the pak's level too: 10.40's PS4 Athena_Crucible (LandscapeComponent, LandscapeMaterialInstanceConstant) crashed the PC client on The Combine with 'FShaderResource::InitRHI got platform SF_PS4 but it is not compatible with PCD3D_SM5' (CoreV2 #829). Console lighting (MapBuildDataRegistry without lightmap textures) and PhysX data aren't listed, so a level with only those is still kept.",
+  "navMeshLevelRefuseExportClasses": [
+    "*Texture2D",
+    "*Texture2DArray",
+    "*TextureCube",
+    "*TextureRenderTarget*",
+    "VolumeTexture",
+    "MediaTexture",
+    "*VirtualTexture*",
+    "CurveLinearColorAtlas",
+    "StaticMesh",
+    "SkeletalMesh",
+    "DestructibleMesh",
+    "GeometryCollection",
+    "SoundWave",
+    "*SoundWave",
+    "Material",
+    "MaterialInstanceConstant",
+    "*MaterialInstanceConstant",
+    "MaterialFunction*",
+    "Font",
+    "FontFace",
+    "NiagaraSystem",
+    "NiagaraScript",
+    "NiagaraEmitter",
+    "ParticleSystem",
+    "LandscapeComponent",
+    "*ReflectionCaptureComponent",
+    "*ShaderCache*",
+    "*PipelineCache*"
+  ],
   "keepLevelPaths": [
     "/Game/Athena/Maps/Athena_LocationVolumes",
     "/Game/Athena/Maps/Streaming/Athena_GameplayActors"

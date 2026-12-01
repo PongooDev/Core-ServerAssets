@@ -9,7 +9,7 @@ public sealed class Rules
 {
     /// <summary>
     /// The rules' own version, printed in report.txt; 3 since platform-cooked exports and bulk data are refused, 4 since
-    /// levels with built navigation data are kept ahead of that.
+    /// levels with built navigation data are kept ahead of that, 5 since such a level with render data a PC client can't load isn't.
     /// </summary>
     public int Version { get; set; }
     public List<string> IncludeClasses { get; set; } = [];
@@ -42,8 +42,15 @@ public sealed class Rules
     public bool KeepNavMeshLevels { get; set; }
     /// <summary>The built Recast tiles a level's navmesh exports need for KeepNavMeshLevels (1: an empty navmesh actor doesn't count; 0: any navmesh export).</summary>
     public int NavMeshLevelMinTiles { get; set; } = 1;
+    /// <summary>
+    /// Rules version 5: export classes whose console cook a PC client can't render (shader maps, textures, meshes,
+    /// landscape, audio). A level holding one isn't kept for its navmesh, so the PC copy is used: 10.40's console
+    /// Athena_Crucible (LandscapeComponent and landscape material instances) made the PC client stop with
+    /// "FShaderResource::InitRHI got platform SF_PS4 but it is not compatible with PCD3D_SM5" (CoreV2 #829).
+    /// </summary>
+    public List<string> NavMeshLevelRefuseExportClasses { get; set; } = [];
 
-    private Matcher _include = null!, _exclude = null!, _excludeExport = null!, _always = null!, _excludePaths = null!, _nav = null!, _gameplay = null!, _loose = null!, _excludeLoose = null!, _platformExempt = null!, _notGameplay = null!, _clientLevels = null!, _keepLevels = null!;
+    private Matcher _include = null!, _exclude = null!, _excludeExport = null!, _always = null!, _excludePaths = null!, _nav = null!, _gameplay = null!, _loose = null!, _excludeLoose = null!, _platformExempt = null!, _notGameplay = null!, _clientLevels = null!, _keepLevels = null!, _navRefuse = null!;
     private Regex? _platformToken, _platformFolder;
 
     public string Source { get; private set; } = "";
@@ -96,6 +103,7 @@ public sealed class Rules
         rules._notGameplay = new Matcher(rules.NotGameplayLevelClasses);
         rules._clientLevels = new Matcher(rules.ClientOnlyLevelPaths);
         rules._keepLevels = new Matcher(rules.KeepLevelPaths);
+        rules._navRefuse = new Matcher(rules.NavMeshLevelRefuseExportClasses);
 
         // A platform name counts only as a whole word of a path: between / _ - . or the ends.
         var tokens = rules.PlatformNameTokens.Where(t => t.Length > 0).Select(Regex.Escape).ToList();
@@ -110,8 +118,21 @@ public sealed class Rules
     /// <summary>The keepLevelPaths pattern (matched against the /Game/... name) that keeps this level, or null.</summary>
     public string? KeptLevelPattern(string gamePath) => _keepLevels.Match(gamePath);
 
-    /// <summary>True for a level that keepNavMeshLevels keeps: a .umap with built navigation data (navMeshLevelMinTiles tiles or more).</summary>
-    public bool IsNavMeshLevel(PackageInfo pkg) => KeepNavMeshLevels && pkg.IsMap && pkg.HasNavMesh && pkg.NavMeshTiles >= NavMeshLevelMinTiles;
+    /// <summary>
+    /// True for a level that keepNavMeshLevels keeps: a .umap with built navigation data (navMeshLevelMinTiles tiles or
+    /// more) and no navMeshLevelRefuseExportClasses export.
+    /// </summary>
+    public bool IsNavMeshLevel(PackageInfo pkg) => KeepNavMeshLevels && pkg.IsMap && pkg.HasNavMesh && pkg.NavMeshTiles >= NavMeshLevelMinTiles
+                                                   && NavMeshLevelRefusal(pkg) == null;
+
+    /// <summary>The navMeshLevelRefuseExportClasses export that stops a level being kept for its navmesh, or null.</summary>
+    public string? NavMeshLevelRefusal(PackageInfo pkg)
+    {
+        if (_navRefuse.Match(pkg.Class) is { } m) return $"navMeshLevelRefuseExportClasses {m}";
+        foreach (var cls in pkg.ExportClasses.OrderBy(c => c, StringComparer.OrdinalIgnoreCase))
+            if (_navRefuse.Match(cls) is { } x) return $"navMeshLevelRefuseExportClasses {x} (a {cls} export inside)";
+        return null;
+    }
 
     public bool IsNavigationClass(string cls) => _nav.Match(cls) != null;
     public bool IsGameplayLevelClass(string cls) => _notGameplay.Match(cls) == null && _gameplay.Match(cls) != null;
@@ -158,8 +179,9 @@ public sealed class Rules
     {
         // A level with built navigation data comes first. The server paths its AI on the built navmesh, and the PC
         // cook can lack it (6.20's Deimos_Gameplay has the fiends' AthenaNavMesh only in the console cook), so the
-        // level is kept whole, even with console lighting, PhysX or mesh data in it: the console copy overrides
-        // the PC level, on the server and on a host's own game.
+        // level is kept whole, even with console lighting or PhysX data in it: the console copy overrides
+        // the PC level, on the server and on a host's own game. Not a level with console render data the PC client
+        // can't load (navMeshLevelRefuseExportClasses, rules version 5): the PC copy is used.
         if (IsNavMeshLevel(pkg))
         {
             var nav = pkg.Nav.Where(n => PackageInfo.IsNavMeshClass(n.Class) && !n.ExportName.StartsWith("Default__")).MaxBy(n => n.Tiles)!;
@@ -169,7 +191,10 @@ public sealed class Rules
 
         // Platform-cooked rendering data never goes in: the pak would replace a PC player's own copy with the
         // console's. Leaving it out keeps the PC copy, which is what the server and the player both use then.
-        if (PlatformCooked(pkg) is { } cooked) return (false, cooked);
+        if (PlatformCooked(pkg) is { } cooked)
+            return (false, NavMeshLevelRefusal(pkg) is { } refusal && KeepNavMeshLevels && pkg.IsMap && pkg.HasNavMesh && pkg.NavMeshTiles >= NavMeshLevelMinTiles
+                ? $"{cooked}; its navmesh doesn't keep it ({refusal}: a PC client can't render the console cook)"
+                : cooked);
 
         if (_always.Match(pkg.Path) is { } a) return (true, "alwaysIncludePaths " + a);
 

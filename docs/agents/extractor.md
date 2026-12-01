@@ -12,14 +12,16 @@ the extractor" section is their guide and must match what the tool does.
 | `BuildInfo.cs` | finds the paks, CL and engine version (`Engine/Build/Build.version`, known versions) |
 | `Keys.cs` | AES keys from `--aes`, FModel's `AppSettings.json`, or a hidden prompt. Keys are held in memory and handed to CUE4Parse only: **nothing may print, log or write a key** |
 | `Scanner.cs` | reads every package's exports and decides keep or leave out |
-| `Rules.cs`, `rules.json` | the rules (version 4): `excludeExportClasses`, `excludeBulkData`, `keepNavMeshLevels` (decided first), `keepLevelPaths`... The exe also carries a built-in copy of `rules.json` |
+| `Rules.cs`, `rules.json` | the rules (version 5): `excludeExportClasses`, `excludeBulkData`, `keepNavMeshLevels` (decided first, refused by `navMeshLevelRefuseExportClasses`), `keepLevelPaths`... The exe also carries a built-in copy of `rules.json` |
 | `PakWriter.cs` | writes the pak at the build's pak version, plain index, uncompressed entries, mount point `../../../`, and the `.sig` (chunk CRC32s per 64 KiB, zeroed master signature) |
 | `Verifier.cs` | `verify`: format, hashes, readable by CUE4Parse, nothing the rules leave out, the sig, `contents.txt` |
 
 ## Rules that must hold
 
 - A pak never holds console-cooked rendering data (textures, meshes, materials, audio, lighting, physics), except a
-  level kept whole because it holds a built navmesh (`keepNavMeshLevels`, decided before the export classes). The
+  level kept whole because it holds a built navmesh (`keepNavMeshLevels`, decided before the export classes), and
+  only console lighting or PhysX data in it: a navmesh level with shader maps, textures, meshes or landscape
+  (`navMeshLevelRefuseExportClasses`) crashed a host's PC client (CoreV2 #829) and is left out. The
   pak overrides the host's own PC copies, so console data would break their client.
 - The extractor only reads a build; it never writes inside it (`--out` must be outside the build).
 - When the rules change, bump `rules.json`'s `version`, make `verify` fail paks from older rules, and say in the
