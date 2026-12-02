@@ -82,7 +82,7 @@ The paks are published as [releases](https://github.com/PongooDev/Core-ServerAss
 [11.30 (CL-10708866)](https://github.com/PongooDev/Core-ServerAssets/releases/tag/cl-10708866),
 [11.31 (CL-10800459)](https://github.com/PongooDev/Core-ServerAssets/releases/tag/cl-10800459),
 [11.40 (CL-11109625)](https://github.com/PongooDev/Core-ServerAssets/releases/tag/cl-11109625) and
-[11.50 (CL-11265652)](https://github.com/PongooDev/Core-ServerAssets/releases/tag/cl-11265652), each with `AIDirector_Fortnite` and the Chapter 2 island's Phoebe navmesh (`Apollo_Nav_Gameplay`); Season 11 has no `Athena_LocationVolumes` or `Athena_GameplayActors`. 4.0's also has Save the World's loot tables and `LootQuotaData`. Every full extraction was rebuilt on 2026-11-12 under the extractor's rules version 4: everything cooked for the console's graphics stays out (textures, lighting data, the levels that held them), so a pak doesn't replace what a host's own game shows, except in the levels with a built navmesh. Those are kept whole, because the server needs the navmesh and a PC cook can lack it (6.20 to 6.30's `Deimos_Gameplay`). Paks are wanted for every build, including full extractions to replace these early hand-picked ones. If you have a console build, see
+[11.50 (CL-11265652)](https://github.com/PongooDev/Core-ServerAssets/releases/tag/cl-11265652), each with `AIDirector_Fortnite` and the Chapter 2 island's Phoebe navmesh (`Apollo_Nav_Gameplay`); Season 11 has no `Athena_LocationVolumes` or `Athena_GameplayActors`; its POI volumes are in `Apollo_LocationVolumes`, which these paks lack (extracted before rules version 6 kept it), so Season 11 paks are wanted again from the extractor's rules version 6. 4.0's also has Save the World's loot tables and `LootQuotaData`. Every full extraction was rebuilt on 2026-11-12 under the extractor's rules version 4: everything cooked for the console's graphics stays out (textures, lighting data, the levels that held them), so a pak doesn't replace what a host's own game shows, except in the levels with a built navmesh. Those are kept whole, because the server needs the navmesh and a PC cook can lack it (6.20 to 6.30's `Deimos_Gameplay`). Paks are wanted for every build, including full extractions to replace these early hand-picked ones. If you have a console build, see
 [Making a pak with the extractor](#making-a-pak-with-the-extractor).
 
 ## Contents
@@ -144,7 +144,7 @@ rendering data: no textures, meshes, materials, audio, lighting data or anything
 the pak would replace a PC player's own copy of it.
 
 Server-only content found so far includes `AIDirector_Fortnite` (1.10 and later), the POI volumes in
-`Athena_LocationVolumes` and `Athena_GameplayActors` (3.0 and later), 4.0's Save the World loot tables
+`Athena_LocationVolumes` and `Athena_GameplayActors` (3.0 and later), Chapter 2's in `Apollo_LocationVolumes` (11.00 and later), 4.0's Save the World loot tables
 (`LootTierData_Client`, `LootPackages_Client`), `LootQuotaData`, the server loot tier data, and the fiends' navmesh in
 `Deimos_Gameplay` (6.20 to 6.30; the 7.10 to 10.40 paks have it too), and the LTM's navmesh in
 `Deimos_PlanB_Gameplay` (9.20 to 10.40). A full extraction carries all of them. If you find server-only content the extractor

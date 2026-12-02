@@ -9,7 +9,8 @@ public sealed class Rules
 {
     /// <summary>
     /// The rules' own version, printed in report.txt; 3 since platform-cooked exports and bulk data are refused, 4 since
-    /// levels with built navigation data are kept ahead of that, 5 since such a level with render data a PC client can't load isn't.
+    /// levels with built navigation data are kept ahead of that, 5 since such a level with render data a PC client can't load isn't, 6 since
+    /// Chapter 2's POI volumes (Apollo_LocationVolumes) are a keepLevelPaths level.
     /// </summary>
     public int Version { get; set; }
     public List<string> IncludeClasses { get; set; } = [];

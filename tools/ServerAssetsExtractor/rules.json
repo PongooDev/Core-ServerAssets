@@ -1,5 +1,5 @@
 {
-  "version": 5,
+  "version": 6,
 
   "_readme": [
     "Which files ServerAssetsExtractor puts in the pak. Edit this file and run the tool again; no rebuild is needed",
@@ -243,8 +243,10 @@
     "*ShaderCache*",
     "*PipelineCache*"
   ],
+  "_keepLevelPaths": "Levels kept for server-only data the PC cook strips: the POI volumes' BrushComponent and BrushBodySetup (their place and shape) in Athena_LocationVolumes (3.0 to 10.40) and, from rules version 6, Chapter 2's Apollo_LocationVolumes (11.00+, CoreV2 map discovery), and Athena_GameplayActors.",
   "keepLevelPaths": [
     "/Game/Athena/Maps/Athena_LocationVolumes",
+    "/Game/Athena/Apollo/Maps/Apollo_LocationVolumes",
     "/Game/Athena/Maps/Streaming/Athena_GameplayActors"
   ],
 
