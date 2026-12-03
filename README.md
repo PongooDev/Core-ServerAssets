@@ -573,5 +573,25 @@ levels whose navmesh has no tiles stay out. The release notes say which levels c
 Game files never go in this repository's git history. They are only release assets, so the manifest and the
 contribution forms can live on even if a release is taken down.
 
+## ❤️ Support Core
+
+Core is an open-source ecosystem consisting of multiple interconnected projects.
+
+If you find Core useful or appreciate the work that goes into its development, consider supporting the project through GitHub Sponsors.
+
+Your contributions help support the continued development and maintenance of the entire Core ecosystem, including:
+
+- Core gameserver development.
+- Backend infrastructure and services.
+- Core Launcher development.
+- Server assets and related infrastructure.
+- Bug fixes, improvements and future development.
+
+All contributions are voluntary. Sponsorship does not provide exclusive functionality, paid features or additional access.
+
+**Support Core:** https://github.com/sponsors/PongooDev
+
+Thank you for supporting Core! ❤️
+
 ### Credits:
 - Thanks to andrew (andr1ww_) for discovering xbox builds have serverassets.
