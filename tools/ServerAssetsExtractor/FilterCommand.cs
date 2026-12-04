@@ -39,7 +39,7 @@ public static partial class Program
         if (!File.Exists(pak)) throw new UserError($"{pak} does not exist");
         var rules = Rules.Load(rulesPath);
 
-        var clMatch = Regex.Match(Path.GetFileName(pak), @"CL-(\d{7})", RegexOptions.IgnoreCase);
+        var clMatch = Regex.Match(Path.GetFileName(pak), @"CL-(\d{7,8})", RegexOptions.IgnoreCase);
         int? cl = clMatch.Success ? int.Parse(clMatch.Groups[1].Value) : null;
         var engine = ue ?? (cl is { } c ? BuildInfo.UeOf(c) : null)
                      ?? throw new UserError("can't tell the engine version from the file name; pass --ue");

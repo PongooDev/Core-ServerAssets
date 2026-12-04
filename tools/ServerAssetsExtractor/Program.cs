@@ -458,7 +458,7 @@ public static partial class Program
     /// <summary>The engine version of a pak named ...-CL-nnnnnnn.pak, or null.</summary>
     private static EGame? UeFromPakName(string pak)
     {
-        var m = System.Text.RegularExpressions.Regex.Match(Path.GetFileName(pak), @"CL-(\d{7})", System.Text.RegularExpressions.RegexOptions.IgnoreCase);
+        var m = System.Text.RegularExpressions.Regex.Match(Path.GetFileName(pak), @"CL-(\d{7,8})", System.Text.RegularExpressions.RegexOptions.IgnoreCase);
         return m.Success ? BuildInfo.UeOf(int.Parse(m.Groups[1].Value)) : null;
     }
 

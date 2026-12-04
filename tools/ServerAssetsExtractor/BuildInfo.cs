@@ -153,7 +153,7 @@ public static class BuildInfo
 
         foreach (var path in new[] { paksDir, root })
         {
-            var m = Regex.Match(path, @"CL[-_ ]?(\d{7})", RegexOptions.IgnoreCase);
+            var m = Regex.Match(path, @"CL[-_ ]?(\d{7,8})", RegexOptions.IgnoreCase);
             if (m.Success) return int.Parse(m.Groups[1].Value);
         }
         return null;
