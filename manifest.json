@@ -1120,6 +1120,28 @@
         "/Game/Items/Datatables/LootQuotaData"
       ]
     },
+    "6573057": {
+      "version": "9.10",
+      "pak": "ServerAssets-9.10-CL-6573057.pak",
+      "url": "https://github.com/PongooDev/Core-ServerAssets/releases/download/cl-6573057/ServerAssets-9.10-CL-6573057.pak",
+      "sha256": "694ab5b71302d8b26b509a974989b7e110b566a9aed65bfcb2359e0df2771d26",
+      "size": 701337855,
+      "sig": {
+        "file": "ServerAssets-9.10-CL-6573057.sig",
+        "url": "https://github.com/PongooDev/Core-ServerAssets/releases/download/cl-6573057/ServerAssets-9.10-CL-6573057.sig",
+        "sha256": "e4795b3214b9d8bbc3cb1b03386fa6bbf6aa2159c5088913deddcd90e218c8be",
+        "size": 42876
+      },
+      "contents": [
+        "/Game/AIDirector/AIDirector_Fortnite",
+        "/Game/Athena/Maps/Athena_LocationVolumes",
+        "/Game/Athena/Maps/Deimos_Gameplay",
+        "/Game/Athena/Maps/Streaming/Athena_GameplayActors",
+        "/Game/Items/Datatables/LootTierData_Client",
+        "/Game/Items/Datatables/LootPackages_Client",
+        "/Game/Items/Datatables/LootQuotaData"
+      ]
+    },
     "6639283": {
       "version": "9.10",
       "pak": "ServerAssets-9.10-CL-6639283.pak",
