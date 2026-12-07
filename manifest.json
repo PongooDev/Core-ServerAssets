@@ -1789,6 +1789,121 @@
         "/Game/Items/Datatables/LootPackages_Client",
         "/Game/Items/Datatables/LootQuotaData"
       ]
+    },
+    "12236980": {
+      "version": "12.20",
+      "pak": "ServerAssets-12.20-CL-12236980.pak",
+      "url": "https://github.com/PongooDev/Core-ServerAssets/releases/download/cl-12236980/ServerAssets-12.20-CL-12236980.pak",
+      "sha256": "48febc6b80a0d4936e04f0b58f93e8e37df6a3282afd57b415e0fe34dd6f9d63",
+      "size": 1112027199,
+      "sig": {
+        "file": "ServerAssets-12.20-CL-12236980.sig",
+        "url": "https://github.com/PongooDev/Core-ServerAssets/releases/download/cl-12236980/ServerAssets-12.20-CL-12236980.sig",
+        "sha256": "0525cf716c8459593027eeb9c250893aecc6fc596e5e3a58c5f3b858d433c356",
+        "size": 67944
+      },
+      "contents": [
+        "/Game/AIDirector/AIDirector_Fortnite",
+        "/Game/Athena/Apollo/Maps/Apollo_LocationVolumes",
+        "/Game/Athena/Maps/Athena_EmptyTest",
+        "/Game/Athena/Playlists/DADBRO/Athena_DADBRO_Apollo_Island",
+        "/Game/Maps/Apollo_Nav_Gameplay",
+        "/Game/Items/Datatables/LootTierData_Client",
+        "/Game/Items/Datatables/LootPackages_Client",
+        "/Game/Items/Datatables/LootQuotaData"
+      ]
+    },
+    "12353830": {
+      "version": "12.21",
+      "pak": "ServerAssets-12.21-CL-12353830.pak",
+      "url": "https://github.com/PongooDev/Core-ServerAssets/releases/download/cl-12353830/ServerAssets-12.21-CL-12353830.pak",
+      "sha256": "df348ed32cef07778c259f55f1812734475113df791e5a9cf0f4567d5b8ddf1f",
+      "size": 1112025161,
+      "sig": {
+        "file": "ServerAssets-12.21-CL-12353830.sig",
+        "url": "https://github.com/PongooDev/Core-ServerAssets/releases/download/cl-12353830/ServerAssets-12.21-CL-12353830.sig",
+        "sha256": "6cc95aded70d89e4eed5a51d602083738f413ddcc2912742e23451cad6532402",
+        "size": 67944
+      },
+      "contents": [
+        "/Game/AIDirector/AIDirector_Fortnite",
+        "/Game/Athena/Apollo/Maps/Apollo_LocationVolumes",
+        "/Game/Athena/Maps/Athena_EmptyTest",
+        "/Game/Athena/Playlists/DADBRO/Athena_DADBRO_Apollo_Island",
+        "/Game/Maps/Apollo_Nav_Gameplay",
+        "/Game/Items/Datatables/LootTierData_Client",
+        "/Game/Items/Datatables/LootPackages_Client",
+        "/Game/Items/Datatables/LootQuotaData"
+      ]
+    },
+    "12624643": {
+      "version": "12.30",
+      "pak": "ServerAssets-12.30-CL-12624643.pak",
+      "url": "https://github.com/PongooDev/Core-ServerAssets/releases/download/cl-12624643/ServerAssets-12.30-CL-12624643.pak",
+      "sha256": "de48ac23b324b37c00a423488239a22cd3bb0e5abd79afd83dc70373fabccc81",
+      "size": 1121276847,
+      "sig": {
+        "file": "ServerAssets-12.30-CL-12624643.sig",
+        "url": "https://github.com/PongooDev/Core-ServerAssets/releases/download/cl-12624643/ServerAssets-12.30-CL-12624643.sig",
+        "sha256": "c9c7cd00f46c11a16d877575e2d72f5d936ff3c248cc8a83f49bdbaee98574ae",
+        "size": 68508
+      },
+      "contents": [
+        "/Game/AIDirector/AIDirector_Fortnite",
+        "/Game/Athena/Apollo/Maps/Apollo_LocationVolumes",
+        "/Game/Athena/Maps/Athena_EmptyTest",
+        "/Game/Athena/Playlists/DADBRO/Athena_DADBRO_Apollo_Island",
+        "/Game/Maps/Apollo_Nav_Gameplay",
+        "/Game/Items/Datatables/LootTierData_Client",
+        "/Game/Items/Datatables/LootPackages_Client",
+        "/Game/Items/Datatables/LootQuotaData"
+      ]
+    },
+    "12837456": {
+      "version": "12.40",
+      "pak": "ServerAssets-12.40-CL-12837456.pak",
+      "url": "https://github.com/PongooDev/Core-ServerAssets/releases/download/cl-12837456/ServerAssets-12.40-CL-12837456.pak",
+      "sha256": "bc15e10566168a8c7c908bedbe854ba91a90d83c72f42d786b779a37bd5ed96d",
+      "size": 1125760400,
+      "sig": {
+        "file": "ServerAssets-12.40-CL-12837456.sig",
+        "url": "https://github.com/PongooDev/Core-ServerAssets/releases/download/cl-12837456/ServerAssets-12.40-CL-12837456.sig",
+        "sha256": "4c5ee67a12df250299f102e7aa68219c26786a5a80242b525dd74edc0f3c839c",
+        "size": 68780
+      },
+      "contents": [
+        "/Game/AIDirector/AIDirector_Fortnite",
+        "/Game/Athena/Apollo/Maps/Apollo_LocationVolumes",
+        "/Game/Athena/Maps/Athena_EmptyTest",
+        "/Game/Athena/Playlists/DADBRO/Athena_DADBRO_Apollo_Island",
+        "/Game/Maps/Apollo_Nav_Gameplay",
+        "/Game/Items/Datatables/LootTierData_Client",
+        "/Game/Items/Datatables/LootPackages_Client",
+        "/Game/Items/Datatables/LootQuotaData"
+      ]
+    },
+    "12905909": {
+      "version": "12.41",
+      "pak": "ServerAssets-12.41-CL-12905909.pak",
+      "url": "https://github.com/PongooDev/Core-ServerAssets/releases/download/cl-12905909/ServerAssets-12.41-CL-12905909.pak",
+      "sha256": "fffe77307db0139812213ec65e45a3507b755aad41eb08f5cadfd4493ee6131e",
+      "size": 1232745955,
+      "sig": {
+        "file": "ServerAssets-12.41-CL-12905909.sig",
+        "url": "https://github.com/PongooDev/Core-ServerAssets/releases/download/cl-12905909/ServerAssets-12.41-CL-12905909.sig",
+        "sha256": "60a84df728787542e3f41806aa7e039e41857b3f5ebce505bd5673ee3b10ca53",
+        "size": 75312
+      },
+      "contents": [
+        "/Game/AIDirector/AIDirector_Fortnite",
+        "/Game/Athena/Apollo/Maps/Apollo_LocationVolumes",
+        "/Game/Athena/Maps/Athena_EmptyTest",
+        "/Game/Athena/Playlists/DADBRO/Athena_DADBRO_Apollo_Island",
+        "/Game/Maps/Apollo_Nav_Gameplay",
+        "/Game/Items/Datatables/LootTierData_Client",
+        "/Game/Items/Datatables/LootPackages_Client",
+        "/Game/Items/Datatables/LootQuotaData"
+      ]
     }
   }
 }
