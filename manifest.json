@@ -1452,16 +1452,17 @@
       "version": "11.00",
       "pak": "ServerAssets-11.00-CL-9562734.pak",
       "url": "https://github.com/PongooDev/Core-ServerAssets/releases/download/cl-9562734/ServerAssets-11.00-CL-9562734.pak",
-      "sha256": "a1234c85850e8be462835edc22c5e163d64d8a2f8022bd70be77c480afa376dd",
-      "size": 911667732,
+      "sha256": "3f4e8837dbbce69988e0b71fa43195ef41a9d29c992e3b0b97b29c18c80a7f38",
+      "size": 912331396,
       "sig": {
         "file": "ServerAssets-11.00-CL-9562734.sig",
         "url": "https://github.com/PongooDev/Core-ServerAssets/releases/download/cl-9562734/ServerAssets-11.00-CL-9562734.sig",
-        "sha256": "62b234c08f94c2990570c0cc3b8b0327582f1f5ea0d8444238e0fe4b757ec75b",
-        "size": 55712
+        "sha256": "9196056452b754dc43efb5455ed39662e9376a9d9c05f768294ecdab2df684d2",
+        "size": 55756
       },
       "contents": [
         "/Game/AIDirector/AIDirector_Fortnite",
+        "/Game/Athena/Apollo/Maps/Apollo_LocationVolumes",
         "/Game/Athena/Maps/Athena_EmptyTest",
         "/Game/Maps/Apollo_Nav_Gameplay",
         "/Game/Items/Datatables/LootTierData_Client",
@@ -1473,16 +1474,17 @@
       "version": "11.00",
       "pak": "ServerAssets-11.00-CL-9603448.pak",
       "url": "https://github.com/PongooDev/Core-ServerAssets/releases/download/cl-9603448/ServerAssets-11.00-CL-9603448.pak",
-      "sha256": "a1234c85850e8be462835edc22c5e163d64d8a2f8022bd70be77c480afa376dd",
-      "size": 911667732,
+      "sha256": "3f4e8837dbbce69988e0b71fa43195ef41a9d29c992e3b0b97b29c18c80a7f38",
+      "size": 912331396,
       "sig": {
         "file": "ServerAssets-11.00-CL-9603448.sig",
         "url": "https://github.com/PongooDev/Core-ServerAssets/releases/download/cl-9603448/ServerAssets-11.00-CL-9603448.sig",
-        "sha256": "62b234c08f94c2990570c0cc3b8b0327582f1f5ea0d8444238e0fe4b757ec75b",
-        "size": 55712
+        "sha256": "9196056452b754dc43efb5455ed39662e9376a9d9c05f768294ecdab2df684d2",
+        "size": 55756
       },
       "contents": [
         "/Game/AIDirector/AIDirector_Fortnite",
+        "/Game/Athena/Apollo/Maps/Apollo_LocationVolumes",
         "/Game/Athena/Maps/Athena_EmptyTest",
         "/Game/Maps/Apollo_Nav_Gameplay",
         "/Game/Items/Datatables/LootTierData_Client",
@@ -1494,16 +1496,17 @@
       "version": "11.01",
       "pak": "ServerAssets-11.01-CL-9728272.pak",
       "url": "https://github.com/PongooDev/Core-ServerAssets/releases/download/cl-9728272/ServerAssets-11.01-CL-9728272.pak",
-      "sha256": "8e6944c08b8df285f023054b01778e51896a81644856a2a7375bebbb3e735b98",
-      "size": 917634174,
+      "sha256": "187c07d7aa013b2229ad81e78d8fe7fe39c30e15ad566c3ae3586a81cc5357ff",
+      "size": 918277870,
       "sig": {
         "file": "ServerAssets-11.01-CL-9728272.sig",
         "url": "https://github.com/PongooDev/Core-ServerAssets/releases/download/cl-9728272/ServerAssets-11.01-CL-9728272.sig",
-        "sha256": "d3e1e92f7778e1387db28bfbc019bc91f778392b4d5c1c71353cbd39fefe9222",
-        "size": 56076
+        "sha256": "dfcecc4fbc1f8b35f354cf72f0d770a00978437bdb842acdcedf00668c7e9eee",
+        "size": 56116
       },
       "contents": [
         "/Game/AIDirector/AIDirector_Fortnite",
+        "/Game/Athena/Apollo/Maps/Apollo_LocationVolumes",
         "/Game/Athena/Maps/Athena_EmptyTest",
         "/Game/Maps/Apollo_Nav_Gameplay",
         "/Game/Items/Datatables/LootTierData_Client",
@@ -1515,16 +1518,17 @@
       "version": "11.10",
       "pak": "ServerAssets-11.10-CL-9901083.pak",
       "url": "https://github.com/PongooDev/Core-ServerAssets/releases/download/cl-9901083/ServerAssets-11.10-CL-9901083.pak",
-      "sha256": "e38ca98217636876981ef963627b533108a6d9a20355bc9a4a313220d183af1e",
-      "size": 940711688,
+      "sha256": "6fc4307fb9a593b5cea2562dcc2b05f208778bddd85baeb72fc0a2562da72322",
+      "size": 941354471,
       "sig": {
         "file": "ServerAssets-11.10-CL-9901083.sig",
         "url": "https://github.com/PongooDev/Core-ServerAssets/releases/download/cl-9901083/ServerAssets-11.10-CL-9901083.sig",
-        "sha256": "dc944bb345f21f56259e1106a979a22e5334b7094554f893ee390fb6e03f2f96",
-        "size": 57488
+        "sha256": "a58b85127ecaa79326da1675935c03c043d23af38bcc0fd33f81cb1474a72ad4",
+        "size": 57524
       },
       "contents": [
         "/Game/AIDirector/AIDirector_Fortnite",
+        "/Game/Athena/Apollo/Maps/Apollo_LocationVolumes",
         "/Game/Athena/Maps/Athena_EmptyTest",
         "/Game/Athena/Playlists/DADBRO/Athena_DADBRO_Apollo_Island",
         "/Game/Maps/Apollo_Nav_Gameplay",
@@ -1537,16 +1541,17 @@
       "version": "11.11",
       "pak": "ServerAssets-11.11-CL-10082788.pak",
       "url": "https://github.com/PongooDev/Core-ServerAssets/releases/download/cl-10082788/ServerAssets-11.11-CL-10082788.pak",
-      "sha256": "8fbc0d8c058096f5789bd71eef1fcaa6cc0c33a80b1724f4cf12a1804ade1b08",
-      "size": 898534925,
+      "sha256": "6ddfa0d7b891644d55648a851099c8181f988c61ff5ec7c258656c97e24310a0",
+      "size": 899177044,
       "sig": {
         "file": "ServerAssets-11.11-CL-10082788.sig",
         "url": "https://github.com/PongooDev/Core-ServerAssets/releases/download/cl-10082788/ServerAssets-11.11-CL-10082788.sig",
-        "sha256": "15d5e947a46b192e46bd049a40980967250f799cd5f7918683ebe92ca3934140",
-        "size": 54912
+        "sha256": "91002397addd604f8eb40192fef9aa62076f038cee165155f923c3f3a2cd2f14",
+        "size": 54952
       },
       "contents": [
         "/Game/AIDirector/AIDirector_Fortnite",
+        "/Game/Athena/Apollo/Maps/Apollo_LocationVolumes",
         "/Game/Athena/Maps/Athena_EmptyTest",
         "/Game/Athena/Playlists/DADBRO/Athena_DADBRO_Apollo_Island",
         "/Game/Maps/Apollo_Nav_Gameplay",
@@ -1559,16 +1564,17 @@
       "version": "11.20",
       "pak": "ServerAssets-11.20-CL-10297577.pak",
       "url": "https://github.com/PongooDev/Core-ServerAssets/releases/download/cl-10297577/ServerAssets-11.20-CL-10297577.pak",
-      "sha256": "08df04b21c11f99b52cc1f9a274ce64ddf9344ca54fdefb25d6e8e593ca6bd54",
-      "size": 915083782,
+      "sha256": "cdc636439409b9ae150109a1a346564dd71dc4c3f67e7ec82ddb7d5f575f384c",
+      "size": 915725901,
       "sig": {
         "file": "ServerAssets-11.20-CL-10297577.sig",
         "url": "https://github.com/PongooDev/Core-ServerAssets/releases/download/cl-10297577/ServerAssets-11.20-CL-10297577.sig",
-        "sha256": "ab0731e926edc8cb78a6aed44ccfdb06810f23aa1c5b0f3ef28fcc3ee29df079",
-        "size": 55924
+        "sha256": "6435537c15dfe54371aad9c5e5aa24a391e952bfd465f5f8baf36e0cee71af8d",
+        "size": 55960
       },
       "contents": [
         "/Game/AIDirector/AIDirector_Fortnite",
+        "/Game/Athena/Apollo/Maps/Apollo_LocationVolumes",
         "/Game/Athena/Maps/Athena_EmptyTest",
         "/Game/Athena/Playlists/DADBRO/Athena_DADBRO_Apollo_Island",
         "/Game/Maps/Apollo_Nav_Gameplay",
@@ -1581,16 +1587,17 @@
       "version": "11.20",
       "pak": "ServerAssets-11.20-CL-10328358.pak",
       "url": "https://github.com/PongooDev/Core-ServerAssets/releases/download/cl-10328358/ServerAssets-11.20-CL-10328358.pak",
-      "sha256": "08df04b21c11f99b52cc1f9a274ce64ddf9344ca54fdefb25d6e8e593ca6bd54",
-      "size": 915083782,
+      "sha256": "cdc636439409b9ae150109a1a346564dd71dc4c3f67e7ec82ddb7d5f575f384c",
+      "size": 915725901,
       "sig": {
         "file": "ServerAssets-11.20-CL-10328358.sig",
         "url": "https://github.com/PongooDev/Core-ServerAssets/releases/download/cl-10328358/ServerAssets-11.20-CL-10328358.sig",
-        "sha256": "ab0731e926edc8cb78a6aed44ccfdb06810f23aa1c5b0f3ef28fcc3ee29df079",
-        "size": 55924
+        "sha256": "6435537c15dfe54371aad9c5e5aa24a391e952bfd465f5f8baf36e0cee71af8d",
+        "size": 55960
       },
       "contents": [
         "/Game/AIDirector/AIDirector_Fortnite",
+        "/Game/Athena/Apollo/Maps/Apollo_LocationVolumes",
         "/Game/Athena/Maps/Athena_EmptyTest",
         "/Game/Athena/Playlists/DADBRO/Athena_DADBRO_Apollo_Island",
         "/Game/Maps/Apollo_Nav_Gameplay",
@@ -1603,16 +1610,17 @@
       "version": "11.21",
       "pak": "ServerAssets-11.21-CL-10481509.pak",
       "url": "https://github.com/PongooDev/Core-ServerAssets/releases/download/cl-10481509/ServerAssets-11.21-CL-10481509.pak",
-      "sha256": "706e0875a388f7896a175ed5f0c2db2aa55bee0228d846cdb35083436e7c86a1",
-      "size": 915089999,
+      "sha256": "ef1aefa015320cf481d508be8b253e93b5e74ee2105fdd639b91f50bc2ab619e",
+      "size": 915732118,
       "sig": {
         "file": "ServerAssets-11.21-CL-10481509.sig",
         "url": "https://github.com/PongooDev/Core-ServerAssets/releases/download/cl-10481509/ServerAssets-11.21-CL-10481509.sig",
-        "sha256": "56aea53389d66d597c46cc0b76819f80e23fc3e4fc866c44ff80f5eaa2a352d8",
-        "size": 55924
+        "sha256": "571f6601e78fe64e6f1251d79fbaf23961dec495ce58b734552f123d058e6f26",
+        "size": 55960
       },
       "contents": [
         "/Game/AIDirector/AIDirector_Fortnite",
+        "/Game/Athena/Apollo/Maps/Apollo_LocationVolumes",
         "/Game/Athena/Maps/Athena_EmptyTest",
         "/Game/Athena/Playlists/DADBRO/Athena_DADBRO_Apollo_Island",
         "/Game/Maps/Apollo_Nav_Gameplay",
@@ -1625,16 +1633,17 @@
       "version": "11.30",
       "pak": "ServerAssets-11.30-CL-10708866.pak",
       "url": "https://github.com/PongooDev/Core-ServerAssets/releases/download/cl-10708866/ServerAssets-11.30-CL-10708866.pak",
-      "sha256": "d4e4036f8663c49977c81a99668b215de6104bc18da1146522f484701da94559",
-      "size": 998018711,
+      "sha256": "0d0d4b1cadba659098a08c825dd76697bc0d8bd436b12c2d3ea5626c7ba5c719",
+      "size": 998723160,
       "sig": {
         "file": "ServerAssets-11.30-CL-10708866.sig",
         "url": "https://github.com/PongooDev/Core-ServerAssets/releases/download/cl-10708866/ServerAssets-11.30-CL-10708866.sig",
-        "sha256": "03088a269db1f730967518b5546dfbaa8614d0760d2244af17da95415bdebe5c",
-        "size": 60984
+        "sha256": "d29faaaa1527f2f0301117303a7bf483875829a5207ef2c4b3244e8136ae1ac5",
+        "size": 61028
       },
       "contents": [
         "/Game/AIDirector/AIDirector_Fortnite",
+        "/Game/Athena/Apollo/Maps/Apollo_LocationVolumes",
         "/Game/Athena/Maps/Athena_EmptyTest",
         "/Game/Athena/Playlists/DADBRO/Athena_DADBRO_Apollo_Island",
         "/Game/Maps/Apollo_Nav_Gameplay",
@@ -1647,16 +1656,17 @@
       "version": "11.31",
       "pak": "ServerAssets-11.31-CL-10800459.pak",
       "url": "https://github.com/PongooDev/Core-ServerAssets/releases/download/cl-10800459/ServerAssets-11.31-CL-10800459.pak",
-      "sha256": "a8e108975b0c8a1397bb2e6f3778bc4f5036b2d0d6df07ce0bc0003fd0e83dc5",
-      "size": 989273414,
+      "sha256": "2c3c1af1867a0d347fe7920eb9f4e7e3f0862f66c916ff573dbb2fe3a0310329",
+      "size": 989977863,
       "sig": {
         "file": "ServerAssets-11.31-CL-10800459.sig",
         "url": "https://github.com/PongooDev/Core-ServerAssets/releases/download/cl-10800459/ServerAssets-11.31-CL-10800459.sig",
-        "sha256": "3950c567aaae67af773a078afeb1d972df5caf0bcefe35bf3355e1be964b3670",
-        "size": 60452
+        "sha256": "8eb770341f07960d252c764e744b7a06225ee7aac7ada71f6e484b9311506ab9",
+        "size": 60492
       },
       "contents": [
         "/Game/AIDirector/AIDirector_Fortnite",
+        "/Game/Athena/Apollo/Maps/Apollo_LocationVolumes",
         "/Game/Athena/Maps/Athena_EmptyTest",
         "/Game/Athena/Playlists/DADBRO/Athena_DADBRO_Apollo_Island",
         "/Game/Maps/Apollo_Nav_Gameplay",
@@ -1669,16 +1679,17 @@
       "version": "11.40",
       "pak": "ServerAssets-11.40-CL-11109625.pak",
       "url": "https://github.com/PongooDev/Core-ServerAssets/releases/download/cl-11109625/ServerAssets-11.40-CL-11109625.pak",
-      "sha256": "58c8b271dbb70a5b37a19e8a6468b01eb276370376da892dc99dfd8ead8e1f70",
-      "size": 1007622897,
+      "sha256": "b48a7be67a8b9c17ab1c8519b844f34cc8af56b5ed2afc24a5e3b5421956df81",
+      "size": 1008466314,
       "sig": {
         "file": "ServerAssets-11.40-CL-11109625.sig",
         "url": "https://github.com/PongooDev/Core-ServerAssets/releases/download/cl-11109625/ServerAssets-11.40-CL-11109625.sig",
-        "sha256": "e1c282c75e4873b8a92f6fb56003cd2b1ec9cf2d1da26b220f4dfcd6f30216f2",
-        "size": 61572
+        "sha256": "017555489d52b3b43ab9d5bad955cb95e519152e40d5fb0c29279890dffb50cc",
+        "size": 61620
       },
       "contents": [
         "/Game/AIDirector/AIDirector_Fortnite",
+        "/Game/Athena/Apollo/Maps/Apollo_LocationVolumes",
         "/Game/Athena/Maps/Athena_EmptyTest",
         "/Game/Athena/Playlists/DADBRO/Athena_DADBRO_Apollo_Island",
         "/Game/Maps/Apollo_Nav_Gameplay",
@@ -1691,16 +1702,17 @@
       "version": "11.50",
       "pak": "ServerAssets-11.50-CL-11265652.pak",
       "url": "https://github.com/PongooDev/Core-ServerAssets/releases/download/cl-11265652/ServerAssets-11.50-CL-11265652.pak",
-      "sha256": "10e86573eab569ac6bfffe105b23bbf27bee09b16c001bad9f010acfab531a9d",
-      "size": 978168680,
+      "sha256": "13f78e6f472935f6b592b49861a0b9420b757f28f6ed158bad0c9ff00fbdd1b7",
+      "size": 979039763,
       "sig": {
         "file": "ServerAssets-11.50-CL-11265652.sig",
         "url": "https://github.com/PongooDev/Core-ServerAssets/releases/download/cl-11265652/ServerAssets-11.50-CL-11265652.sig",
-        "sha256": "e489ed2d7fc24d96aec516a1d2fbbe637d23b5c8e3f87cfe50d34dbbf7306696",
-        "size": 59772
+        "sha256": "4c07c89b7352761ce59914b2cfbbf3082972ce2ae2c54b42cf2bcdad3fdca286",
+        "size": 59824
       },
       "contents": [
         "/Game/AIDirector/AIDirector_Fortnite",
+        "/Game/Athena/Apollo/Maps/Apollo_LocationVolumes",
         "/Game/Athena/Maps/Athena_EmptyTest",
         "/Game/Athena/Playlists/DADBRO/Athena_DADBRO_Apollo_Island",
         "/Game/Maps/Apollo_Nav_Gameplay",
