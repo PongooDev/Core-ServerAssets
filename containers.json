@@ -128,6 +128,83 @@
         "/ArsenicCore/Playlists/Playlist_Bots_ArsenicCore_Squads_MaxFog",
         "/ArsenicCore/Playlists/Playlist_Bots_ArsenicCore_Squads_MinFog"
       ]
+    },
+    "14786821": {
+      "version": "14.60",
+      "pak": "ServerAssets-14.60-CL-14786821.pak",
+      "url": "https://github.com/PongooDev/Core-ServerAssets/releases/download/cl-14786821/ServerAssets-14.60-CL-14786821.pak",
+      "sha256": "14b52bd5d3ae46f41e262369f561319ee181fb9dfac13d656c88f6fa55c3a1cd",
+      "size": 264,
+      "sig": {
+        "file": "ServerAssets-14.60-CL-14786821.sig",
+        "url": "https://github.com/PongooDev/Core-ServerAssets/releases/download/cl-14786821/ServerAssets-14.60-CL-14786821.sig",
+        "sha256": "0d49084f49d205352be3f158bc206a9c8c660c9c9c958da4b019ad420fec1840",
+        "size": 72
+      },
+      "utoc": {
+        "file": "ServerAssets-14.60-CL-14786821.utoc",
+        "url": "https://github.com/PongooDev/Core-ServerAssets/releases/download/cl-14786821/ServerAssets-14.60-CL-14786821.utoc",
+        "sha256": "d5c20cff09d1b0bc50835b42dbadb4cf24b6b5fa2877cea8ecca5184e421c1b8",
+        "size": 3008556
+      },
+      "ucas": {
+        "file": "ServerAssets-14.60-CL-14786821.ucas",
+        "url": "https://github.com/PongooDev/Core-ServerAssets/releases/download/cl-14786821/ServerAssets-14.60-CL-14786821.ucas",
+        "sha256": "3c517c6e3950ee6e2e16b280314af79a345489cc08812e17d3c42216411f9e71",
+        "size": 221094176
+      },
+      "contents": [
+        "/Game/AIDirector/AIDirector_Fortnite",
+        "/Game/Athena/AI/FrenchYedoc/Cosmetic/CosmeticLibraries/Default/FrenchYedoc_Cosmetic_Backpack_Default",
+        "/Game/Athena/AI/FrenchYedoc/Cosmetic/CosmeticLibraries/Default/FrenchYedoc_Cosmetic_Characters_Default",
+        "/Game/Athena/AI/FrenchYedoc/Cosmetic/CosmeticLibraries/Default/FrenchYedoc_Cosmetic_Contrails_Default",
+        "/Game/Athena/AI/FrenchYedoc/Cosmetic/CosmeticLibraries/Default/FrenchYedoc_Cosmetic_Gliders_Default",
+        "/Game/Athena/AI/FrenchYedoc/Cosmetic/CosmeticLibraries/Default/FrenchYedoc_Cosmetic_Pickaxe_Default",
+        "/Game/Athena/AI/MANG/CurveTables/MangMMRSpawning",
+        "/Game/Athena/AI/MANG/CurveTables/MangMMRSpawning_Bosses",
+        "/Game/Athena/AI/Phoebe/BP_PhoebeManager",
+        "/Game/Athena/AI/Phoebe/Cosmetic/CosmeticLibraries/Basic14_00/Phoebe_Cosmetic_Backpacks_Basic14_00",
+        "/Game/Athena/AI/Phoebe/Cosmetic/CosmeticLibraries/Basic14_00/Phoebe_Cosmetic_Characters_Basic14_00",
+        "/Game/Athena/AI/Phoebe/Cosmetic/CosmeticLibraries/Basic14_00/Phoebe_Cosmetic_Contrails_Basic14_00",
+        "/Game/Athena/AI/Phoebe/Cosmetic/CosmeticLibraries/Basic14_00/Phoebe_Cosmetic_Gliders_Basic14_00",
+        "/Game/Athena/AI/Phoebe/Cosmetic/CosmeticLibraries/Basic14_00/Phoebe_Cosmetic_Pickaxe_Basic14_00",
+        "/Game/Athena/AI/Phoebe/Cosmetic/CosmeticLibraries/BasicPrevious/Phoebe_Cosmetic_Backpacks_BasicPrevious",
+        "/Game/Athena/AI/Phoebe/Cosmetic/CosmeticLibraries/BasicPrevious/Phoebe_Cosmetic_Characters_BasicPrevious",
+        "/Game/Athena/AI/Phoebe/Cosmetic/CosmeticLibraries/BasicPrevious/Phoebe_Cosmetic_Contrails_BasicPrevious",
+        "/Game/Athena/AI/Phoebe/Cosmetic/CosmeticLibraries/BasicPrevious/Phoebe_Cosmetic_Gliders_BasicPrevious",
+        "/Game/Athena/AI/Phoebe/Cosmetic/CosmeticLibraries/BasicPrevious/Phoebe_Cosmetic_Pickaxe_BasicPrevious",
+        "/Game/Athena/AI/Phoebe/Cosmetic/CosmeticLibraries/Default/Phoebe_Cosmetic_Backpack_Default",
+        "/Game/Athena/AI/Phoebe/Cosmetic/CosmeticLibraries/Default/Phoebe_Cosmetic_Characters_Default",
+        "/Game/Athena/AI/Phoebe/Cosmetic/CosmeticLibraries/Default/Phoebe_Cosmetic_Contrails_Default",
+        "/Game/Athena/AI/Phoebe/Cosmetic/CosmeticLibraries/Default/Phoebe_Cosmetic_Gliders_Default",
+        "/Game/Athena/AI/Phoebe/Cosmetic/CosmeticLibraries/Default/Phoebe_Cosmetic_Pickaxe_Default",
+        "/Game/Athena/AI/Phoebe/Cosmetic/CosmeticLibraries/Promoted/Phoebe_Cosmetic_Backpack_Promoted",
+        "/Game/Athena/AI/Phoebe/Cosmetic/CosmeticLibraries/Promoted/Phoebe_Cosmetic_Characters_Promoted",
+        "/Game/Athena/AI/Phoebe/Cosmetic/CosmeticLibraries/Promoted/Phoebe_Cosmetic_Contrails_Promoted",
+        "/Game/Athena/AI/Phoebe/Cosmetic/CosmeticLibraries/Promoted/Phoebe_Cosmetic_Gliders_Promoted",
+        "/Game/Athena/AI/Phoebe/Cosmetic/CosmeticLibraries/Promoted/Phoebe_Cosmetic_Pickaxe_Promoted",
+        "/Game/Athena/AI/Phoebe/Cosmetic/CosmeticLibraries/Shop/Phoebe_Cosmetic_Characters_Shop",
+        "/Game/Athena/AI/Phoebe/Cosmetic/Pheobe_Cosmetic_Emotes",
+        "/Game/Athena/AI/Phoebe/Cosmetic/Phoebe_Cosmetic_RegionalOverride_Data",
+        "/Game/Athena/AI/Phoebe/ManagerData/PhoebeItemData",
+        "/Game/Athena/AI/Phoebe/Names/PhoebeNames_ASIA",
+        "/Game/Athena/AI/Phoebe/Names/PhoebeNames_BR",
+        "/Game/Athena/AI/Phoebe/Names/PhoebeNames_CN",
+        "/Game/Athena/AI/Phoebe/Names/PhoebeNames_EU",
+        "/Game/Athena/AI/Phoebe/Names/PhoebeNames_ME",
+        "/Game/Athena/AI/Phoebe/Names/PhoebeNames_NA",
+        "/Game/Athena/AI/Phoebe/Names/PhoebeNames_OCE",
+        "/Game/Athena/Apollo/Maps/Apollo_LocationVolumes",
+        "/Game/Athena/Athena_GameMode",
+        "/Game/Athena/Deimos/AIDirector/Deimos_AIDirector",
+        "/Game/Athena/Playspace_GameMode",
+        "/Game/Items/DataTables/LootPackages_Client",
+        "/Game/Items/DataTables/LootQuotaData",
+        "/Game/Items/DataTables/LootTierData_Client",
+        "/Game/Items/DataTables/PhoenixLootPackages_Client",
+        "/Game/Items/DataTables/PhoenixLootTierData_Client",
+        "/Game/Maps/Apollo_Nav_Gameplay"
+      ]
     }
   }
 }

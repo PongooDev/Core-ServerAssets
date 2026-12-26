@@ -16,7 +16,7 @@ public static partial class Program
     /// </summary>
     private static int RunContainer(string[] args)
     {
-        string? pak = null, outDir = null, game = null;
+        string? pak = null, outDir = null, game = null, replace = null, name = null;
         EGame? ue = null;
         var patterns = new List<string>();
         var named = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
@@ -35,6 +35,8 @@ public static partial class Program
                     foreach (var line in File.ReadLines(list).Select(l => l.Trim()).Where(l => l.Length > 0)) named.Add(line);
                     break;
                 case "--package": patterns.Add(Next()); break;
+                case "--name": name = Next(); break;
+                case "--replace": replace = Path.GetFullPath(Next()); break;
                 default:
                     if (a.StartsWith('-')) throw new UserError($"unknown option {a}");
                     if (pak != null) throw new UserError("container takes one pak or .utoc");
@@ -55,12 +57,14 @@ public static partial class Program
         if (gameContainers.Count == 0) throw new UserError($"{game} has no IoStore containers: it loads packages from paks, so it takes the pak itself");
         var fromContainer = pak.EndsWith(".utoc", StringComparison.OrdinalIgnoreCase);
         if (fromContainer && all) throw new UserError("say which of the container's packages to take, with --package or --list");
+        if (replace != null && (!fromContainer || !Directory.Exists(replace))) throw new UserError("--replace takes a folder, and works with a container's .utoc only");
         if (!fromContainer && Verifier.Damage(pak) is { } damage) throw new UserError($"{pak} is damaged: {damage}. Get it again.");
         outDir = PrepareOut(outDir, game, allowExisting: false);
-        var baseName = Path.GetFileNameWithoutExtension(pak);
+        var baseName = name ?? Path.GetFileNameWithoutExtension(pak);
+        if (baseName.Length == 0 || baseName.IndexOfAny(Path.GetInvalidFileNameChars()) >= 0) throw new UserError($"{baseName} is no file name");
         try
         {
-            return WriteContainer(pak, gameContainers, outDir, baseName, engine, named, patterns, only, all);
+            return WriteContainer(pak, gameContainers, outDir, baseName, engine, named, patterns, only, all, replace);
         }
         catch
         {
@@ -71,7 +75,7 @@ public static partial class Program
     }
 
     private static int WriteContainer(string pak, List<FileInfo> gameContainers, string outDir, string baseName, EGame engine,
-        HashSet<string> named, List<string> patterns, List<Regex> only, bool all)
+        HashSet<string> named, List<string> patterns, List<Regex> only, bool all, string? replace)
     {
         Header($"Writing the packages of {Path.GetFileName(pak)} as a container");
         using var gameProvider = new PakListProvider(gameContainers, new VersionContainer(engine));
@@ -111,6 +115,9 @@ public static partial class Program
         if (packages.FirstOrDefault(p => p.Bulk.Count > 0 || source?.HasBulk(p) == true) is { } bulky)
             throw new UserError($"{bulky.GamePath} has bulk data (.ubulk/.uptnl), which this command doesn't write");
         var ours = packages.Select(p => ContainerPackage.PackageIdOf(p.GamePath)).ToHashSet();
+        var other = replace == null ? [] : Directory.GetFiles(replace).ToDictionary(f => Path.GetFileName(f).Replace('~', '/'), StringComparer.OrdinalIgnoreCase);
+        if (other.Keys.Except(packages.Select(p => p.Main.Path), StringComparer.OrdinalIgnoreCase).FirstOrDefault() is { } stray)
+            throw new UserError($"--replace has a file for {stray}, which isn't one of the packages asked for");
 
         var ucas = Path.Combine(outDir, baseName + ".ucas");
         var hashes = new Dictionary<string, byte[]>(StringComparer.OrdinalIgnoreCase);
@@ -124,7 +131,7 @@ public static partial class Program
             foreach (var p in packages)
             {
                 ContainerPackage c;
-                try { c = source?.Read(p) ?? ContainerPackage.FromPak(p, provider, id => ours.Contains(id) ? 1 : bundles.GetValueOrDefault(id, 1)); }
+                try { c = source?.Read(p, other.TryGetValue(p.Main.Path, out var file) ? File.ReadAllBytes(file) : null) ?? ContainerPackage.FromPak(p, provider, id => ours.Contains(id) ? 1 : bundles.GetValueOrDefault(id, 1)); }
                 catch (Exception e) when (e is not OutOfMemoryException)
                 {
                     throw new UserError($"{p.GamePath} can't be {(fromContainer ? "copied" : "converted")}: it is damaged, or not cooked for {BuildInfo.UeName(engine)} ({e.Message})");
@@ -169,6 +176,7 @@ public static partial class Program
         }
         PakWriter.WriteSig(pakPath, Path.ChangeExtension(pakPath, ".sig"));
         File.WriteAllLines(Path.Combine(outDir, "contents.txt"), packages.Select(p => p.GamePath));
+        if (other.Count > 0) Info($"{other.Count:N0} of them from {replace}: {string.Join(", ", other.Keys.Order(StringComparer.OrdinalIgnoreCase))}");
         Info($"{packages.Count:N0} packages ({replaced:N0} of them replace one of the game's), {Size(new FileInfo(ucas).Length)}");
 
         Header("Checking the container");

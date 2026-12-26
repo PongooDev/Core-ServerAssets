@@ -61,8 +61,11 @@ public sealed class ContainerSource : IDisposable
         return redirects;
     }
 
-    /// <summary>The package under the game's own id for it, naming the packages it imports by theirs.</summary>
-    public ContainerPackage Read(PackageInfo info)
+    /// <summary>
+    /// The package under the game's own id for it, naming the packages it imports by theirs. <paramref name="other"/> is
+    /// a changed copy to take in its place: for a build whose classes have other members than the container's own.
+    /// </summary>
+    public ContainerPackage Read(PackageInfo info, byte[]? other = null)
     {
         var id = ((FIoStoreEntry) info.Main).ChunkId;
         var gameId = GameId(id.ChunkId);
@@ -72,12 +75,26 @@ public sealed class ContainerSource : IDisposable
         // The graph data names the imported packages by their ids too.
         foreach (var at in ContainerPackage.GraphPackages(data))
             BitConverter.TryWriteBytes(data.AsSpan(at), GameId(BitConverter.ToUInt64(data, at)));
+        if (other != null)
+        {
+            // The container's header describes the original: only what the exports hold may differ, not what the package is made of.
+            if (!Shape(other).SequenceEqual(Shape(data))) throw new InvalidDataException("the copy to take in its place has other exports, bundles or imported packages");
+            data = other;
+        }
         var entry = _entries[id.ChunkId];
         return new ContainerPackage
         {
             Name = info.GamePath, Id = gameId, Data = data, ExportBundlesSize = data.Length, ExportCount = entry.ExportCount,
             BundleCount = entry.ExportBundleCount, ImportedPackages = entry.ImportedPackages.Select(p => GameId(p.id)).ToArray(),
         };
+    }
+
+    /// <summary>The offsets of the package's tables, its export bundles and the packages it waits for.</summary>
+    private static ReadOnlySpan<byte> Shape(byte[] data)
+    {
+        int bundles = BitConverter.ToInt32(data, 48), end = BitConverter.ToInt32(data, 52) + BitConverter.ToInt32(data, 56);
+        return end >= bundles && bundles >= 60 && end <= data.Length ? (byte[]) [.. data.AsSpan(24, 36), .. data.AsSpan(bundles, end - bundles)]
+            : throw new InvalidDataException("the copy to take in its place is no container package");
     }
 
     private ulong GameId(ulong id) => _redirectedFrom.GetValueOrDefault(id, id);

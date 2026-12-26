@@ -192,8 +192,8 @@ public sealed class ContainerTests : IDisposable
     public void CopiesAPackageOfAContainerUnchanged()
     {
         var (pak, game, outDir) = Setup();
-        Assert.Equal(0, Run("container", pak, "--game", game, "--ue", "4.26", "--out", outDir).code);
-        var utoc = new FileInfo(Path.Combine(outDir, "ServerAssets-CL-14550713.utoc"));
+        Assert.Equal(0, Run("container", pak, "--game", game, "--ue", "4.26", "--out", outDir, "--name", "Other").code);
+        var utoc = new FileInfo(Path.Combine(outDir, "Other.utoc"));
         using (var provider = new PakListProvider([utoc], Versions))
         using (var source = new ContainerSource(utoc, EGame.GAME_UE4_26))
         {
@@ -207,6 +207,20 @@ public sealed class ContainerTests : IDisposable
             Assert.Equal((2, 1), (package.ExportCount, package.BundleCount));
             Assert.Equal([ContainerPackage.PackageIdOf("/Game/Other/Base")], package.ImportedPackages);
             Assert.Equal([(ContainerPackage.PackageIdOf("/Game/Other/Base"), 0)], package.WaitsFor());
+        }
+        // A changed copy in its place: the export data may differ, the header may not.
+        using (var provider = new PakListProvider([utoc], Versions))
+        using (var source = new ContainerSource(utoc, EGame.GAME_UE4_26))
+        {
+            provider.Initialize();
+            provider.Mount();
+            var info = new PackageInfo { Path = "FortniteGame/Content/Test/Thing_12", Main = provider.Files.Values.Single() };
+            var copy = info.Main.Read();
+            copy[^1] ^= 1;
+            Assert.Equal(copy, source.Read(info, copy).Data);
+            copy[BitConverter.ToInt32(copy, 52) + 4] ^= 1; // the id of the package it imports
+            Assert.Throws<InvalidDataException>(() => source.Read(info, copy));
+            Assert.Throws<InvalidDataException>(() => source.Read(info, new byte[80]));
         }
         // One changed byte: its hash no longer fits.
         var ucas = Path.ChangeExtension(utoc.FullName, ".ucas");
