@@ -77,6 +77,7 @@ issues. Subagents report back instead of doing those. Publishing a trusted submi
 | Path | What lives there |
 | --- | --- |
 | `manifest.json` | schema 2: one entry per CL (version, pak, url, sha256, size, `sig`, `contents`) |
+| `containers.json` | schema 1: the same for the builds with IoStore containers (14.40 on), each entry with `utoc` and `ucas` too |
 | `README.md` | what server assets are, the published paks table, the extractor guide, the contribution and publishing steps |
 | `tools/ServerAssetsExtractor/` | the extractor (.NET 10, CUE4Parse): `Program.cs` (extraction by default, plus the `verify`, `filter` and `add` commands), `Rules.cs` + `rules.json` (what a pak keeps; rules version 5), `Scanner.cs`, `PakWriter.cs` (pak and sig), `Verifier.cs`, `Keys.cs`, `BuildInfo.cs` |
 | `tools/ServerAssetsExtractor.Tests/` | tests (build a small pak in a temp folder; no game build needed) |

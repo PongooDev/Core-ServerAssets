@@ -4,7 +4,8 @@ Server assets for [Core](https://github.com/PongooDev/CoreV2), the Fortnite priv
 build, holding the game data a server needs, taken from a console build that still has what the PC game strips.
 
 The paks are published as [releases](https://github.com/PongooDev/Core-ServerAssets/releases) of this repository.
-[`manifest.json`](manifest.json) says which pak belongs to which build.
+[`manifest.json`](manifest.json) says which pak belongs to which build, and [`containers.json`](containers.json) does for
+the builds that load their packages from IoStore containers (14.40 on).
 
 **Published so far:** [1.11 (CL-3807424)](https://github.com/PongooDev/Core-ServerAssets/releases/tag/cl-3807424),
 [2.2 (CL-3841827)](https://github.com/PongooDev/Core-ServerAssets/releases/tag/cl-3841827),
@@ -98,6 +99,7 @@ The paks are published as [releases](https://github.com/PongooDev/Core-ServerAss
 - [Making a pak with the extractor](#making-a-pak-with-the-extractor)
 - [Contributing a pak](#contributing-a-pak)
 - [manifest.json](#manifestjson)
+- [containers.json](#containersjson)
 - [Publishing a pak (maintainer)](#publishing-a-pak-maintainer)
 
 ## What server assets are
@@ -273,6 +275,7 @@ Core supports these builds. Each pak must match one of them exactly:
 | 12.50 (CL-13137020) | [`cl-13137020`](https://github.com/PongooDev/Core-ServerAssets/releases/tag/cl-13137020), pak and sig | Full data extraction (made with 3.1.4; filtered under rules version 6 to leave out the console-cooked `Athena_Crucible` level, with its levels that have a built navmesh), with `AIDirector_Fortnite`, `Apollo_Nav_Gameplay` (the Phoebe navmesh for the Chapter 2 island), `Athena_EmptyTest` and `Athena_DADBRO_Apollo_Island` (Battle Royale levels with a built navmesh), `LootTierData_Client`, `LootPackages_Client`, `LootQuotaData`; no `Apollo_LocationVolumes` (Chapter 2's POI volumes) | the server loot tier data; MrPodge6's pak ([#33](https://github.com/PongooDev/Core-ServerAssets/issues/33)), from a PlayStation 4 build, so the CL is the PC build's of the same version; Core has 12.50 in development; the submitter reports the pak has no apollo POI locations |
 | 12.60 (CL-13315662) | [`cl-13315662`](https://github.com/PongooDev/Core-ServerAssets/releases/tag/cl-13315662), pak and sig | Full data extraction (made with 3.1.0; filtered under rules version 6 to leave out the console-cooked `Athena_Crucible` level, with its levels that have a built navmesh), with `AIDirector_Fortnite`, `Apollo_Nav_Gameplay` (the Phoebe navmesh for the Chapter 2 island), `Athena_EmptyTest` and `Athena_DADBRO_Apollo_Island` (Battle Royale levels with a built navmesh), `Apollo_LocationVolumes` (Chapter 2's POI volumes, taken from 12.61's pak), `LootTierData_Client`, `LootPackages_Client`, `LootQuotaData` | the server loot tier data and POI volumes; MrPodge6's pak ([#34](https://github.com/PongooDev/Core-ServerAssets/issues/34)), from a PlayStation 4 build, so the CL is the PC build's of the same version; the extraction had no `Apollo_LocationVolumes`, so on 2026-12-20 the pak was republished with 12.61 (CL-13498980)'s copy of that level added (owner's decision; same 136 volume names as 12.60's PC level, positions not compared), not boot-tested with it |
 | 12.61 (CL-13498980) | [`cl-13498980`](https://github.com/PongooDev/Core-ServerAssets/releases/tag/cl-13498980), pak and sig | Full data extraction (made with 3.1.0; passes rules version 6 as submitted, with its levels that have a built navmesh, 4 of which also hold platform-cooked data), with `AIDirector_Fortnite`, `Apollo_LocationVolumes` (Chapter 2's POI volumes), `Apollo_Nav_Gameplay` (the Phoebe navmesh for the Chapter 2 island), `Athena_EmptyTest` and `Athena_DADBRO_Apollo_Island` (Battle Royale levels with a built navmesh), `LootTierData_Client`, `LootPackages_Client`, `LootQuotaData` | the server loot tier data; MarvelcoCode's pak ([#36](https://github.com/PongooDev/Core-ServerAssets/issues/36)), from a PlayStation 4 build, so the CL is the PC build's of the same version, untested on a server |
+| 14.40 (CL-14550713) | [`cl-14550713`](https://github.com/PongooDev/Core-ServerAssets/releases/tag/cl-14550713), pak, sig, utoc and ucas | A container ([`containers.json`](containers.json)) with the records of 822 Creative prefabs and 22,351 of their props, `AIDirector_Fortnite` and `Deimos_AIDirector`. Taken with 3.3.0 from a 14.50 container, from a friend of MrPodge6. Started on a headless 14.40 server in Creative and Battle Royale, no match played | the server loot tier data, `LootQuotaData`, `Apollo_Nav_Gameplay`; 14.40's own Apollo location volumes are kept; the 18 prefabs that differ from 14.50's or name what only 14.50 has |
 
 The first 3.0 pak ([#1](https://github.com/PongooDev/Core-ServerAssets/issues/1)) only had `Athena_LocationVolumes`,
 because it came from a PS4 patch PKG, which carries only the changed blocks. MrPodge6's pak
@@ -554,6 +557,14 @@ Core can use the data to make its stand-ins match Epic's.
 
 The launcher refuses the whole manifest if any entry is incomplete or points outside this repository's releases.
 
+## containers.json
+
+From 14.40 the game looks packages up in IoStore containers (`.utoc` and `.ucas`) only, so those builds get a container
+beside a pak that is almost empty. They are listed in a file of their own, because older launchers would install the
+pak without its container. It has the format of `manifest.json` with `"schema": 1`, and every entry also has `utoc` and
+`ucas`, each with `file`, `url`, `sha256` and `size` as `sig` has. `contents` leaves out the prefab and prop records. The launcher installs
+and removes all four files together.
+
 ## Publishing a pak (maintainer)
 
 Fetch the pak from the issue first: a fork's release link downloads directly (`gh release download <tag> --repo <fork>`),
@@ -618,3 +629,4 @@ Thank you for supporting Core! ❤️
 - Andrew (andr1ww_) for discovering xbox builds have serverassets.
 - MrWallio and 90sNath for getting the server assets
 - MrPodge6 for making sigs for the paks
+- a friend of MrPodge6 for the 14.50 container

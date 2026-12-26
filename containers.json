@@ -1,0 +1,34 @@
+{
+  "schema": 1,
+  "builds": {
+    "14550713": {
+      "version": "14.40",
+      "pak": "ServerAssets-14.40-CL-14550713.pak",
+      "url": "https://github.com/PongooDev/Core-ServerAssets/releases/download/cl-14550713/ServerAssets-14.40-CL-14550713.pak",
+      "sha256": "14b52bd5d3ae46f41e262369f561319ee181fb9dfac13d656c88f6fa55c3a1cd",
+      "size": 264,
+      "sig": {
+        "file": "ServerAssets-14.40-CL-14550713.sig",
+        "url": "https://github.com/PongooDev/Core-ServerAssets/releases/download/cl-14550713/ServerAssets-14.40-CL-14550713.sig",
+        "sha256": "0d49084f49d205352be3f158bc206a9c8c660c9c9c958da4b019ad420fec1840",
+        "size": 72
+      },
+      "utoc": {
+        "file": "ServerAssets-14.40-CL-14550713.utoc",
+        "url": "https://github.com/PongooDev/Core-ServerAssets/releases/download/cl-14550713/ServerAssets-14.40-CL-14550713.utoc",
+        "sha256": "24d876c9b8b8bba2bc883a788fc390a891aa1505b8f55bcaca4b57a630105311",
+        "size": 2935703
+      },
+      "ucas": {
+        "file": "ServerAssets-14.40-CL-14550713.ucas",
+        "url": "https://github.com/PongooDev/Core-ServerAssets/releases/download/cl-14550713/ServerAssets-14.40-CL-14550713.ucas",
+        "sha256": "8badffdab71f361aa19d4369e5cf24a75a991e5715718bbcee56e0708f954da5",
+        "size": 99248768
+      },
+      "contents": [
+        "/Game/AIDirector/AIDirector_Fortnite",
+        "/Game/Athena/Deimos/AIDirector/Deimos_AIDirector"
+      ]
+    }
+  }
+}
