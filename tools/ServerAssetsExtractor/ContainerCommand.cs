@@ -12,6 +12,7 @@ public static partial class Program
     /// container: writes a pak's packages as an IoStore container, for the builds that look packages up in containers
     /// only (14.40 on). The packages can come from an older build of the same engine generation. The
     /// output is a pak with the other files, its sig, and the .utoc and .ucas the game mounts with that pak.
+    /// Given a container (.utoc) instead of a pak, it copies the packages asked for as they are.
     /// </summary>
     private static int RunContainer(string[] args)
     {
@@ -36,12 +37,12 @@ public static partial class Program
                 case "--package": patterns.Add(Next()); break;
                 default:
                     if (a.StartsWith('-')) throw new UserError($"unknown option {a}");
-                    if (pak != null) throw new UserError("container takes one pak");
+                    if (pak != null) throw new UserError("container takes one pak or .utoc");
                     pak = a;
                     break;
             }
         }
-        if (pak == null || outDir == null || game == null) throw new UserError("container needs a pak, --game <the PC build> and --out <folder>");
+        if (pak == null || outDir == null || game == null) throw new UserError("container needs a pak or a container's .utoc, --game <the PC build> and --out <folder>");
         var all = patterns.Count == 0 && named.Count == 0;
         var only = patterns.Select(p => new Regex("^" + Regex.Escape(p).Replace("\\*", ".*") + "$", RegexOptions.IgnoreCase)).ToList();
         pak = Path.GetFullPath(pak);
@@ -52,7 +53,9 @@ public static partial class Program
         BuildInfo.FindPaks(Path.GetFullPath(game), out var gamePaks);
         var gameContainers = BuildInfo.FindContainers(gamePaks);
         if (gameContainers.Count == 0) throw new UserError($"{game} has no IoStore containers: it loads packages from paks, so it takes the pak itself");
-        if (Verifier.Damage(pak) is { } damage) throw new UserError($"{pak} is damaged: {damage}. Get it again.");
+        var fromContainer = pak.EndsWith(".utoc", StringComparison.OrdinalIgnoreCase);
+        if (fromContainer && all) throw new UserError("say which of the container's packages to take, with --package or --list");
+        if (!fromContainer && Verifier.Damage(pak) is { } damage) throw new UserError($"{pak} is damaged: {damage}. Get it again.");
         outDir = PrepareOut(outDir, game, allowExisting: false);
         var baseName = Path.GetFileNameWithoutExtension(pak);
         try
@@ -90,15 +93,22 @@ public static partial class Program
         Info($"The game: {gameContainers.Count} containers, {bundles.Count:N0} packages");
         if (closed.Count > 0) Warn($"{closed.Count} of the game's containers can't be read (encrypted or damaged), so nothing is known of their packages: {string.Join(", ", closed)}");
 
-        using var provider = new PakListProvider([new FileInfo(pak)], new VersionContainer(engine));
+        // A container needs the game's global.utoc beside it, for the names of the script classes.
+        var fromContainer = pak.EndsWith(".utoc", StringComparison.OrdinalIgnoreCase);
+        using var provider = new PakListProvider([new FileInfo(pak), .. gameContainers.Where(c => fromContainer && c.Name.Equals("global.utoc", StringComparison.OrdinalIgnoreCase))], new VersionContainer(engine));
         provider.Initialize();
-        if (provider.Mount() != 1) throw new UserError("the pak can't be mounted (is it encrypted, or not a pak?)");
-        var packages = PackagesOf(provider).Where(p => all || named.Contains(p.GamePath) || only.Any(o => o.IsMatch(p.GamePath))).ToList();
+        provider.Mount();
+        if (!provider.MountedVfs.Any(v => v.Name.Equals(Path.GetFileName(pak), StringComparison.OrdinalIgnoreCase))) throw new UserError($"{Path.GetFileName(pak)} can't be mounted (is it encrypted, or damaged?)");
+        provider.PostMount();
+        var packages = (fromContainer ? AllowedPackagesOf(provider) : PackagesOf(provider)).Where(p => all || named.Contains(p.GamePath) || only.Any(o => o.IsMatch(p.GamePath))).ToList();
         if (packages.Count == 0) throw new UserError(all ? "the pak holds no packages" : "the pak holds none of the packages asked for (--package and --list take names like /Game/Folder/Name)");
-        var absent = named.Where(n => !packages.Any(p => p.GamePath.Equals(n, StringComparison.OrdinalIgnoreCase)))
+        var absent = named.Except(packages.Select(p => p.GamePath), StringComparer.OrdinalIgnoreCase)
             .Concat(patterns.Where((_, i) => !packages.Any(p => only[i].IsMatch(p.GamePath)))).ToList();
         if (absent.Count > 0) Warn($"{absent.Count:N0} of the names asked for aren't in the pak, e.g. {absent[0]}");
-        if (packages.FirstOrDefault(p => p.Bulk.Count > 0) is { } bulky)
+        if (packages.FirstOrDefault(p => p.InContainer && !p.Keep) is { } refused)
+            throw new UserError($"{packages.Count(p => !p.Keep):N0} of the packages asked for are ones the rules leave out, e.g. {refused.GamePath}: {refused.Why}");
+        using var source = fromContainer ? new ContainerSource(new FileInfo(pak), engine) : null;
+        if (packages.FirstOrDefault(p => p.Bulk.Count > 0 || source?.HasBulk(p) == true) is { } bulky)
             throw new UserError($"{bulky.GamePath} has bulk data (.ubulk/.uptnl), which this command doesn't write");
         var ours = packages.Select(p => ContainerPackage.PackageIdOf(p.GamePath)).ToHashSet();
 
@@ -106,25 +116,29 @@ public static partial class Program
         var hashes = new Dictionary<string, byte[]>(StringComparer.OrdinalIgnoreCase);
         var imports = new Dictionary<ulong, ulong[]>();
         var nameOf = new Dictionary<ulong, string>();
+        var ownBundles = new Dictionary<ulong, int>();
+        var waits = new List<(ulong package, ulong import, int bundle)>();
         var replaced = 0;
         using (var w = new ContainerWriter(ucas))
         {
             foreach (var p in packages)
             {
                 ContainerPackage c;
-                try { c = ContainerPackage.FromPak(p, provider, id => ours.Contains(id) ? 1 : bundles.GetValueOrDefault(id, 1)); }
+                try { c = source?.Read(p) ?? ContainerPackage.FromPak(p, provider, id => ours.Contains(id) ? 1 : bundles.GetValueOrDefault(id, 1)); }
                 catch (Exception e) when (e is not OutOfMemoryException)
                 {
-                    throw new UserError($"{p.GamePath} can't be converted: it is damaged, or not cooked for {BuildInfo.UeName(engine)} ({e.Message})");
+                    throw new UserError($"{p.GamePath} can't be {(fromContainer ? "copied" : "converted")}: it is damaged, or not cooked for {BuildInfo.UeName(engine)} ({e.Message})");
                 }
                 w.Add(p.Main.Path, c);
                 hashes[p.Main.Path] = SHA256.HashData(c.Data);
+                ownBundles[c.Id] = c.BundleCount;
+                foreach (var (from, bundle) in c.WaitsFor()) waits.Add((c.Id, from, bundle));
                 imports[c.Id] = c.ImportedPackages;
                 nameOf[c.Id] = c.Name;
                 if (bundles.TryGetValue(c.Id, out var had))
                 {
                     replaced++;
-                    if (had > 1) Warn($"{c.Name} replaces a package of {had} export bundles with one of 1: the game's packages that wait for its others would fail");
+                    if (had > c.BundleCount) Warn($"{c.Name} replaces a package of {had} export bundles with one of {c.BundleCount}: the game's packages that wait for its others would fail");
                 }
                 Progress($"  {w.Count:N0} / {packages.Count:N0} packages");
             }
@@ -135,6 +149,10 @@ public static partial class Program
         var missing = imports.SelectMany(i => i.Value.Where(id => !ours.Contains(id) && !bundles.ContainsKey(id)).Select(id => (i.Key, id))).ToList();
         if (missing.Count > 0)
             Warn($"{missing.Count:N0} imported packages of {missing.Select(m => m.Key).Distinct().Count():N0} packages are neither here nor in the game{(closed.Count > 0 ? "'s containers that can be read" : "")}, e.g. one of {nameOf[missing[0].Key]}'s: what they hold will be empty");
+        // A copied package waits for bundles by their number, as they were where it was cooked.
+        var never = waits.Where(x => (ownBundles.TryGetValue(x.import, out var n) || bundles.TryGetValue(x.import, out n)) && x.bundle >= n).ToList();
+        if (never.Count > 0)
+            Warn($"{never.Select(x => x.package).Distinct().Count():N0} packages wait for an export bundle their import doesn't have here, e.g. {nameOf[never[0].package]}: they would never load. Leave them out.");
         var circle = CircleIn(imports);
         if (circle != null)
             Warn($"{string.Join(", ", circle.Take(4).Select(id => nameOf[id]))} import each other in a circle ({circle.Count} packages): each would wait for the other for ever. Leave one of them out.");
@@ -161,7 +179,17 @@ public static partial class Program
         var good = hashes.Count(h => check.Files.TryGetValue(h.Key, out var f) && f is FIoStoreEntry && SHA256.HashData(f.Read()).AsSpan().SequenceEqual(h.Value));
         var ok = good == packages.Count && check.Files.Count == packages.Count;
         Console.WriteLine(ok ? $"  ok    CUE4Parse mounts it and reads all {good:N0} packages back" : $"  FAIL  {good:N0} of {packages.Count:N0} packages read back, {check.Files.Count:N0} listed");
-        return ok && missing.Count == 0 && circle == null ? 0 : 3;
+        return ok && missing.Count == 0 && circle == null && never.Count == 0 ? 0 : 3;
+    }
+
+    /// <summary>The packages of a mounted container, each with what the rules say of it.</summary>
+    private static List<PackageInfo> AllowedPackagesOf(PakListProvider provider)
+    {
+        var rules = Rules.Load(null);
+        var packages = Scanner.Scan(provider, rules, (n, total) => Progress($"  {n:N0} / {total:N0} packages read"));
+        EndProgress();
+        foreach (var p in packages) (p.Keep, p.Why) = p.Error is { } error ? (false, "can't be read: " + error) : rules.Decide(p);
+        return packages;
     }
 
     /// <summary>The packages of a mounted pak with their .uexp and bulk files, headers unread.</summary>

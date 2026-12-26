@@ -189,6 +189,62 @@ public sealed class ContainerTests : IDisposable
     }
 
     [Fact]
+    public void CopiesAPackageOfAContainerUnchanged()
+    {
+        var (pak, game, outDir) = Setup();
+        Assert.Equal(0, Run("container", pak, "--game", game, "--ue", "4.26", "--out", outDir).code);
+        var utoc = new FileInfo(Path.Combine(outDir, "ServerAssets-CL-14550713.utoc"));
+        using (var provider = new PakListProvider([utoc], Versions))
+        using (var source = new ContainerSource(utoc, EGame.GAME_UE4_26))
+        {
+            provider.Initialize();
+            provider.Mount();
+            var file = Assert.IsType<FIoStoreEntry>(Assert.Single(provider.Files.Values));
+            var package = source.Read(new PackageInfo { Path = file.PathWithoutExtension, Main = file });
+            Assert.False(source.HasBulk(new PackageInfo { Path = file.PathWithoutExtension, Main = file }));
+            Assert.Equal("/Game/Test/Thing_12", package.Name);
+            Assert.Equal(file.Read(), package.Data);
+            Assert.Equal((2, 1), (package.ExportCount, package.BundleCount));
+            Assert.Equal([ContainerPackage.PackageIdOf("/Game/Other/Base")], package.ImportedPackages);
+            Assert.Equal([(ContainerPackage.PackageIdOf("/Game/Other/Base"), 0)], package.WaitsFor());
+        }
+        // One changed byte: its hash no longer fits.
+        var ucas = Path.ChangeExtension(utoc.FullName, ".ucas");
+        var bytes = File.ReadAllBytes(ucas);
+        bytes[70] ^= 1;
+        File.WriteAllBytes(ucas, bytes);
+        using (var provider = new PakListProvider([utoc], Versions))
+        using (var source = new ContainerSource(utoc, EGame.GAME_UE4_26))
+        {
+            provider.Initialize();
+            provider.Mount();
+            Assert.Throws<InvalidDataException>(() => source.Read(new PackageInfo { Path = "FortniteGame/Content/Test/Thing_12", Main = provider.Files.Values.Single() }));
+        }
+    }
+
+    [Fact]
+    public void ReadsAContainersRedirects()
+    {
+        using var stream = new MemoryStream();
+        using var w = new BinaryWriter(stream);
+        w.Write(1ul); w.Write(1);                       // container id, packages
+        w.Write(3); w.Write(new byte[3]);               // names
+        w.Write(8); w.Write(new byte[8]);               // name hashes
+        w.Write(1); w.Write(77ul);                      // package ids
+        w.Write(32); w.Write(new byte[32]);             // store entries
+        w.Write(0);                                     // localized packages
+        w.Write(1); w.Write(5ul); w.Write(77ul);        // the game's 5 is 77 here
+        Assert.Equal(new Dictionary<ulong, ulong> { [77] = 5 }, ContainerSource.Redirects(stream.ToArray()));
+    }
+
+    [Fact]
+    public void AContainersPackagesHaveToBeNamed()
+    {
+        var (_, game, outDir) = Setup();
+        Assert.Equal(2, Run("container", Path.Combine(game, "pakchunk0.utoc"), "--game", game, "--ue", "4.26", "--out", outDir).code);
+    }
+
+    [Fact]
     public void ABuildWithoutContainersHasNone()
     {
         using (var w = new PakWriter(Path.Combine(_root, "pakchunk0.pak"))) { w.Add("a.txt", [1]); w.Finish(); }

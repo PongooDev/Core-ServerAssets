@@ -22,6 +22,7 @@ public sealed record ContainerPackage
     public required long ExportBundlesSize; // the whole package: header and exports
     public required int ExportCount;
     public required ulong[] ImportedPackages;
+    public int BundleCount = 1;
 
     private const uint PublicFlag = 1;      // RF_Public
     private const ulong Null = ulong.MaxValue;
@@ -34,6 +35,26 @@ public sealed record ContainerPackage
     /// <summary>The import hash of an object path, with '/' between the package and each object (GenerateImportHashFromObjectPath).</summary>
     public static ulong ImportHashOf(string objectPath) =>
         CityHash.CityHash64(Encoding.Unicode.GetBytes(objectPath.Replace('.', '/').Replace(':', '/').ToLowerInvariant())) & IndexMask;
+
+    /// <summary>The bundles of other packages this one waits for.</summary>
+    public IEnumerable<(ulong package, int bundle)> WaitsFor()
+    {
+        foreach (var at in GraphPackages(Data))
+            for (var a = 0; a < BitConverter.ToInt32(Data, at + 8); a++) yield return (BitConverter.ToUInt64(Data, at), BitConverter.ToInt32(Data, at + 12 + a * 8));
+    }
+
+    /// <summary>Where a package's graph data names each package it waits for: its id, the number of arcs, then from and to of each.</summary>
+    public static IEnumerable<int> GraphPackages(byte[] data)
+    {
+        var at = BitConverter.ToInt32(data, 52);
+        var count = BitConverter.ToInt32(data, at);
+        at += 4;
+        for (var i = 0; i < count; i++)
+        {
+            yield return at;
+            at += 12 + BitConverter.ToInt32(data, at + 8) * 8;
+        }
+    }
 
     /// <param name="bundlesOf">How many export bundles an imported package has where it is loaded from: 1 for all but a few.</param>
     public static ContainerPackage FromPak(PackageInfo info, AbstractVfsFileProvider provider, Func<ulong, int>? bundlesOf = null)

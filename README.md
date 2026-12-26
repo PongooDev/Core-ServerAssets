@@ -300,7 +300,7 @@ console-format texture; the check of version 3 and later fails such a pak.
 ### Step by step
 
 1. Download `ServerAssetsExtractor.exe` from the
-   [extractor release](https://github.com/PongooDev/Core-ServerAssets/releases/tag/extractor-v3.2.0). It is a single
+   [extractor release](https://github.com/PongooDev/Core-ServerAssets/releases/tag/extractor-v3.3.0). It is a single
    Windows exe; you don't need .NET or anything else.
 2. Get a console build of the **same version and changelist** as a PC build Core supports (see
    [the list](#server-assets-to-get)): a PlayStation 4 build for Season 12 and earlier, or an Xbox build for any
@@ -421,7 +421,7 @@ Run `ServerAssetsExtractor --help` for all of them. The useful ones:
 | `--rules <file>` | Use another rules file |
 | `verify <pak>` | Check a pak: version 3, mount point `../../../`, entries and hashes, that CUE4Parse reads it, that it holds nothing the rules leave out (no platform-cooked export, no bulk data, no level outside `keepLevelPaths` unless `--allow-maps`, a level with a built navmesh excepted), its `.sig` and `contents.txt`. It fails a pak from an extractor before 3.0.0 |
 | `filter <pak>` | Copy a pak with only what the current rules keep, with a new sig, `contents.txt` and `report.txt` (default `filtered/<name>.pak` next to it), then `verify` it. For bringing a pak made with older rules up to date without the console build. It only keeps what the pak holds: a 3.0.0 pak has no navmesh levels to bring back |
-| `container <pak> --game <PC build> --out <folder>` | For a build whose PC version loads packages from IoStore containers (`.ucas`/`.utoc`, 14.40 on) and none from a pak: write the pak's packages as an unsigned container, with a pak of its other files beside it. It refuses a damaged pak, and warns about imports the PC build lacks and packages that import each other. `--package <name>` (`*` allowed) or `--list <file>` (one package path per line) takes only some |
+| `container <pak> --game <PC build> --out <folder>` | For a build whose PC version loads packages from IoStore containers (`.ucas`/`.utoc`, 14.40 on) and none from a pak: write the pak's packages as an unsigned container, with a pak of its other files beside it. It refuses a damaged pak, and warns about imports the PC build lacks and packages that import each other. `--package <name>` (`*` allowed) or `--list <file>` (one package path per line) takes only some. Given a container's `.utoc` instead of a pak, it copies the packages named, unchanged but for their ids, if the rules keep them |
 
 For a submission, use the defaults: no `--include`, `--exclude`, size limits or edited rules.
 

@@ -112,7 +112,7 @@ public sealed class ContainerWriter : IDisposable
             var p = _packages[i];
             w.Write(p.ExportBundlesSize);
             w.Write(p.ExportCount);
-            w.Write(1);                      // export bundles
+            w.Write(p.BundleCount);
             w.Write((uint) i);               // load order
             w.Write(0);
             // A TFilePackageStoreEntryCArrayView: the offset counts from the view itself.

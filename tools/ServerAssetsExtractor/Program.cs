@@ -27,7 +27,8 @@ public static partial class Program
                                 as FortniteGame/Content/..., like FModel's Export Raw Data, or <file>=<pak path>)
           ServerAssetsExtractor container <existing.pak> --game <the PC build> --out <folder> [--package <name>] [--list <file>] [--ue 4.26]
                                 for a build that loads its packages from IoStore containers (.ucas/.utoc, 14.40 on):
-                                write the pak's packages as a container, with a pak of its other files beside it
+                                write the pak's packages as a container, with a pak of its other files beside it;
+                                given a container's .utoc, copy the packages named from it
                                 (--package, * allowed, may be given more than once: only these packages; --list: a file with one package path per line)
 
         Options:
