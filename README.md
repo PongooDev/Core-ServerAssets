@@ -300,7 +300,7 @@ console-format texture; the check of version 3 and later fails such a pak.
 ### Step by step
 
 1. Download `ServerAssetsExtractor.exe` from the
-   [extractor release](https://github.com/PongooDev/Core-ServerAssets/releases/tag/extractor-v3.1.3). It is a single
+   [extractor release](https://github.com/PongooDev/Core-ServerAssets/releases/tag/extractor-v3.2.0). It is a single
    Windows exe; you don't need .NET or anything else.
 2. Get a console build of the **same version and changelist** as a PC build Core supports (see
    [the list](#server-assets-to-get)): a PlayStation 4 build for Season 12 and earlier, or an Xbox build for any
@@ -459,6 +459,8 @@ ServerAssetsExtractor add <existing.pak> <files or folders...> [--out new.pak] [
   dynamic keys for the build are used when it has them; otherwise those paks' files are left out.
 - **"No pak could be mounted"**, or most packages unreadable in `report.txt`: the engine version is wrong. Pass
   `--ue 4.19`, `--ue 4.20`, `--ue 4.21`, `--ue 4.22` or `--ue 4.23`.
+- **"... of the kept packages are in IoStore containers, whose packages can't go in a pak"**: the build (14.40 on) keeps
+  its packages in `.ucas`/`.utoc` files. The extractor can list such a build with `--dry-run`, not make a pak of it.
 - **The final check shows FAIL**: don't submit the pak. Open an issue with `report.txt` instead. "packages are ones
   the rules leave out" means the pak has platform-cooked or other left-out content: it was made with an older
   extractor or edited rules. Make it again with the current extractor and its own `rules.json`.
