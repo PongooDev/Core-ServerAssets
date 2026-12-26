@@ -29,6 +29,41 @@
         "/Game/AIDirector/AIDirector_Fortnite",
         "/Game/Athena/Deimos/AIDirector/Deimos_AIDirector"
       ]
+    },
+    "14643651": {
+      "version": "14.50",
+      "pak": "ServerAssets-14.50-CL-14643651.pak",
+      "url": "https://github.com/PongooDev/Core-ServerAssets/releases/download/cl-14643651/ServerAssets-14.50-CL-14643651.pak",
+      "sha256": "14b52bd5d3ae46f41e262369f561319ee181fb9dfac13d656c88f6fa55c3a1cd",
+      "size": 264,
+      "sig": {
+        "file": "ServerAssets-14.50-CL-14643651.sig",
+        "url": "https://github.com/PongooDev/Core-ServerAssets/releases/download/cl-14643651/ServerAssets-14.50-CL-14643651.sig",
+        "sha256": "0d49084f49d205352be3f158bc206a9c8c660c9c9c958da4b019ad420fec1840",
+        "size": 72
+      },
+      "utoc": {
+        "file": "ServerAssets-14.50-CL-14643651.utoc",
+        "url": "https://github.com/PongooDev/Core-ServerAssets/releases/download/cl-14643651/ServerAssets-14.50-CL-14643651.utoc",
+        "sha256": "eec1b54a26424fbda1982693c144c6b9ce48d0e4e8cb7717737e43e213eec511",
+        "size": 2982393
+      },
+      "ucas": {
+        "file": "ServerAssets-14.50-CL-14643651.ucas",
+        "url": "https://github.com/PongooDev/Core-ServerAssets/releases/download/cl-14643651/ServerAssets-14.50-CL-14643651.ucas",
+        "sha256": "4f4964d2eb87e525ba3c679b6fccc0718508e371bfd71b178b49a0ad0ceae2e5",
+        "size": 107677472
+      },
+      "contents": [
+        "/Game/AIDirector/AIDirector_Fortnite",
+        "/Game/Athena/Apollo/Maps/Apollo_LocationVolumes",
+        "/Game/Athena/Deimos/AIDirector/Deimos_AIDirector",
+        "/Game/Items/DataTables/LootPackages_Client",
+        "/Game/Items/DataTables/LootQuotaData",
+        "/Game/Items/DataTables/LootTierData_Client",
+        "/Game/Items/DataTables/PhoenixLootPackages_Client",
+        "/Game/Items/DataTables/PhoenixLootTierData_Client"
+      ]
     }
   }
 }
