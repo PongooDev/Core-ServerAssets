@@ -62,13 +62,14 @@ public sealed record ContainerPackage
         // Imports: a script object or another package's object by the hash of its path; a package itself is a null
         // entry and goes in the imported packages.
         var importPaths = new string?[imports.Length];
-        string ImportPath(int i)
+        string ImportPath(int i, int depth = 0)
         {
             if (importPaths[i] is { } known) return known;
+            if (depth > imports.Length) throw new InvalidDataException("its imports are inside each other in a circle");
             var outer = imports[i].OuterIndex;
             var own = NameOf(imports[i].ObjectName);
             return importPaths[i] = outer == null || outer.IsNull ? own
-                : outer.IsImport ? ImportPath(-outer.Index - 1) + "/" + own
+                : outer.IsImport ? ImportPath(-outer.Index - 1, depth + 1) + "/" + own
                 : throw new InvalidDataException($"import {own} is inside an export");
         }
 
@@ -92,12 +93,13 @@ public sealed record ContainerPackage
             : index.IsImport ? importMap[-index.Index - 1] : (ulong) (index.Index - 1);
 
         var exportPaths = new string?[exports.Length];
-        string ExportPath(int i)
+        string ExportPath(int i, int depth = 0)
         {
             if (exportPaths[i] is { } known) return known;
+            if (depth > exports.Length) throw new InvalidDataException("its exports are inside each other in a circle");
             var outer = exports[i].OuterIndex;
             var own = NameOf(exports[i].ObjectName);
-            return exportPaths[i] = (outer == null || outer.IsNull ? gamePath : outer.IsExport ? ExportPath(outer.Index - 1) : ImportPath(-outer.Index - 1)) + "/" + own;
+            return exportPaths[i] = (outer == null || outer.IsNull ? gamePath : outer.IsExport ? ExportPath(outer.Index - 1, depth + 1) : ImportPath(-outer.Index - 1)) + "/" + own;
         }
 
         var order = BundleOrder(package, header);

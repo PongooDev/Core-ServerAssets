@@ -81,6 +81,93 @@ public sealed class ContainerTests : IDisposable
         Assert.Equal(3, Program.Main(["container", pak, "--game", game, "--ue", "4.26", "--out", Path.Combine(_root, "out")]));
     }
 
+    /// <summary>The pak of WritePackagePak, a game with the package it imports, and the output folder.</summary>
+    private (string pak, string game, string outDir) Setup(string imported = "/Game/Other/Base", ulong[]? importsBack = null, int outer = 0, bool shortData = false)
+    {
+        var pak = Path.Combine(_root, "ServerAssets-CL-14550713.pak");
+        WritePackagePak(pak, outer, shortData);
+        var game = Path.Combine(_root, "game");
+        Directory.CreateDirectory(game);
+        using (var w = new PakWriter(Path.Combine(game, "pakchunk0.pak"))) { w.Add("a.txt", [1]); w.Finish(); }
+        WriteContainer(Path.Combine(game, "pakchunk0.ucas"), imported, importsBack);
+        return (pak, game, Path.Combine(_root, "out"));
+    }
+
+    private static (int code, string output) Run(params string[] args)
+    {
+        var (stdout, stderr) = (Console.Out, Console.Error);
+        var text = new StringWriter(); // not disposed: another test class may be writing to the console
+        Console.SetOut(text);
+        Console.SetError(text);
+        try { return (Program.Main(args), text.ToString()); }
+        finally { Console.SetOut(stdout); Console.SetError(stderr); }
+    }
+
+    [Theory]
+    [InlineData(-3, false)] // an import inside itself
+    [InlineData(0, true)]   // the .uexp ends too early
+    public void ADamagedPackageLeavesNoContainer(int outer, bool shortData)
+    {
+        var (pak, game, outDir) = Setup(outer: outer, shortData: shortData);
+        var (code, output) = Run("container", pak, "--game", game, "--ue", "4.26", "--out", outDir);
+        Assert.Equal(2, code);
+        Assert.Contains("/Game/Test/Thing_12 can't be converted", output);
+        Assert.Empty(Directory.GetFiles(outDir));
+    }
+
+    [Fact]
+    public void ADamagedOrCutPakIsRefused()
+    {
+        var (pak, game, outDir) = Setup();
+        var good = File.ReadAllBytes(pak);
+        // One changed byte in the first file's data: the pak still mounts.
+        var bytes = good.ToArray();
+        bytes[60] ^= 1;
+        File.WriteAllBytes(pak, bytes);
+        var (code, output) = Run("container", pak, "--game", game, "--ue", "4.26", "--out", outDir);
+        Assert.Equal(2, code);
+        Assert.Contains("is damaged", output);
+        File.WriteAllBytes(pak, good[..^100]);
+        Assert.Equal(2, Run("container", pak, "--game", game, "--ue", "4.26", "--out", outDir).code);
+        File.WriteAllBytes(pak, good[..20]);
+        Assert.Equal(2, Run("container", pak, "--game", game, "--ue", "4.26", "--out", outDir).code);
+        Assert.False(Directory.Exists(outDir) && Directory.GetFiles(outDir).Length > 0);
+    }
+
+    [Fact]
+    public void AContainerOfTheGameThatCantBeReadIsNamed()
+    {
+        var (pak, game, outDir) = Setup();
+        File.WriteAllBytes(Path.Combine(game, "pakchunk1.utoc"), File.ReadAllBytes(Path.Combine(game, "pakchunk0.utoc"))[..100]);
+        File.WriteAllBytes(Path.Combine(game, "pakchunk1.ucas"), []);
+        Assert.Contains("pakchunk1.utoc", Run("container", pak, "--game", game, "--ue", "4.26", "--out", outDir).output);
+    }
+
+    [Fact]
+    public void SaysWhichNamesArentInThePak()
+    {
+        var (pak, game, outDir) = Setup();
+        var (code, output) = Run("container", pak, "--game", game, "--ue", "4.26", "--out", outDir, "--package", "/Game/Test/*", "--package", "/Game/Nowhere/*");
+        Assert.Equal(0, code);
+        Assert.Contains("/Game/Nowhere/*", output);
+    }
+
+    [Fact]
+    public void WarnsOfAGamePackageThatImportsOursBack()
+    {
+        var (pak, game, outDir) = Setup(importsBack: [ContainerPackage.PackageIdOf("/Game/Test/Thing_12")]);
+        Assert.Contains("import them back", Run("container", pak, "--game", game, "--ue", "4.26", "--out", outDir).output);
+    }
+
+    [Fact]
+    public void NeverWritesIntoTheGame()
+    {
+        var (pak, game, _) = Setup();
+        var before = Directory.GetFileSystemEntries(game);
+        Assert.Equal(2, Run("container", pak, "--game", game, "--ue", "4.26", "--out", Path.Combine(game, "out")).code);
+        Assert.Equal(before, Directory.GetFileSystemEntries(game));
+    }
+
     [Fact]
     public void ReadsBackAContainerOfManyBlocksAndFolders()
     {
@@ -113,14 +200,14 @@ public sealed class ContainerTests : IDisposable
         Name = name, Id = ContainerPackage.PackageIdOf(name), Data = data, ExportBundlesSize = data.Length, ExportCount = 1, ImportedPackages = [],
     };
 
-    private static void WriteContainer(string ucas, string package)
+    private static void WriteContainer(string ucas, string package, ulong[]? imports = null)
     {
         using var w = new ContainerWriter(ucas);
-        w.Add("FortniteGame/Content/" + package["/Game/".Length..] + ".uasset", Package(package, [1, 2, 3]));
+        w.Add("FortniteGame/Content/" + package["/Game/".Length..] + ".uasset", Package(package, [1, 2, 3]) with { ImportedPackages = imports ?? [] });
         w.Finish();
     }
 
-    private static void WritePackagePak(string pak)
+    private static void WritePackagePak(string pak, int baseOuter = 0, bool shortData = false)
     {
         string[] names = ["None", "/Game/Test/Thing", "Thing", "Inner", "/Script/Engine", "DataAsset", "/Script/CoreUObject", "Package", "Class", "/Game/Other/Base", "Base"];
         int N(string s) => Array.IndexOf(names, s);
@@ -150,7 +237,7 @@ public sealed class ContainerTests : IDisposable
             void Import(string classPackage, string cls, int outer, string name) { w.Write(N(classPackage)); w.Write(0); w.Write(N(cls)); w.Write(0); w.Write(outer); w.Write(N(name)); w.Write(0); }
             Import("/Script/CoreUObject", "Package", 0, "/Script/Engine");      // -1
             Import("/Script/CoreUObject", "Class", -1, "DataAsset");            // -2
-            Import("/Script/CoreUObject", "Package", 0, "/Game/Other/Base");    // -3
+            Import("/Script/CoreUObject", "Package", baseOuter, "/Game/Other/Base");    // -3
             Import("/Script/Engine", "DataAsset", -3, "Base");                  // -4
             var exports = (int) stream.Position;
             void Export(int cls, int template, int outer, string name, int number, uint flags, long offset, int firstDependency, int serializeFirst)
@@ -171,7 +258,7 @@ public sealed class ContainerTests : IDisposable
         }
         using var writer = new PakWriter(pak);
         writer.Add("FortniteGame/Content/Test/Thing_12.uasset", Header(0, 0, 0, 0, 0));
-        writer.Add("FortniteGame/Content/Test/Thing_12.uexp", [.. "OUTERinner"u8, 0xC1, 0x83, 0x2A, 0x9E]);
+        writer.Add("FortniteGame/Content/Test/Thing_12.uexp", shortData ? [.. "OUTER"u8] : [.. "OUTERinner"u8, 0xC1, 0x83, 0x2A, 0x9E]);
         writer.Finish();
     }
 }
