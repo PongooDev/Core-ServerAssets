@@ -141,6 +141,16 @@ public static class BuildInfo
         return Paks(candidates[0]).ToList();
     }
 
+    /// <summary>
+    /// The IoStore containers' tables of contents (.utoc, each beside its .ucas) in the paks' folder: none before UE
+    /// 4.26's 14.40. global.utoc, which names the script classes, is one of them. Core's own container is left out.
+    /// </summary>
+    public static List<FileInfo> FindContainers(string paksDir) =>
+        new DirectoryInfo(paksDir).EnumerateFiles("*.utoc", SearchOption.TopDirectoryOnly)
+            .Where(f => !f.Name.StartsWith("pakchunkCoreServerAssets", StringComparison.OrdinalIgnoreCase)
+                        && File.Exists(Path.ChangeExtension(f.FullName, ".ucas")))
+            .ToList();
+
     /// <summary>A changelist from an on-disk Engine/Build/Build.version, or from a CL-nnnnnnn folder name.</summary>
     public static int? FindChangelistOnDisk(string root, string paksDir)
     {

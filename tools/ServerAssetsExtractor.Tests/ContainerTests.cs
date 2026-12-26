@@ -1,0 +1,177 @@
+using System.Text;
+using CUE4Parse.UE4.IO.Objects;
+using CUE4Parse.UE4.Versions;
+using ServerAssetsExtractor;
+
+namespace ServerAssetsExtractor.Tests;
+
+/// <summary>
+/// 14.40 looks packages up in IoStore containers only, so a server-assets pak's packages reach it as a container. The
+/// package here is written by hand as UE 4.26 cooks one: a Blueprint-like object in /Game/Test/Thing_12 whose class is
+/// a script class, with an inner object that has to be serialized before it.
+/// </summary>
+public sealed class ContainerTests : IDisposable
+{
+    private readonly string _root = Path.Combine(Path.GetTempPath(), "sae-tests-" + Guid.NewGuid().ToString("N"));
+    private static readonly VersionContainer Versions = new(EGame.GAME_UE4_26);
+
+    public ContainerTests() => Directory.CreateDirectory(_root);
+
+    public void Dispose()
+    {
+        try { Directory.Delete(_root, true); } catch { }
+    }
+
+    [Fact]
+    public void WritesAPaksPackagesAsAContainer()
+    {
+        var pak = Path.Combine(_root, "ServerAssets-CL-14550713.pak");
+        WritePackagePak(pak);
+        // The "game": a container with the package the test's package imports.
+        var game = Path.Combine(_root, "game");
+        Directory.CreateDirectory(game);
+        using (var w = new PakWriter(Path.Combine(game, "pakchunk0.pak"))) { w.Add("a.txt", [1]); w.Finish(); }
+        WriteContainer(Path.Combine(game, "pakchunk0.ucas"), "/Game/Other/Base");
+
+        var outDir = Path.Combine(_root, "out");
+        Assert.Equal(0, Program.Main(["container", pak, "--game", game, "--ue", "4.26", "--out", outDir]));
+
+        using var provider = new PakListProvider([new FileInfo(Path.Combine(outDir, "ServerAssets-CL-14550713.utoc"))], Versions);
+        provider.Initialize();
+        Assert.Equal(1, provider.Mount());
+        provider.PostMount();
+        var file = Assert.IsType<FIoStoreEntry>(Assert.Single(provider.Files.Values));
+        Assert.Equal("FortniteGame/Content/Test/Thing_12.uasset", file.Path);
+        Assert.Equal(FPackageId.FromName("/Game/Test/Thing_12").id, file.ChunkId.ChunkId);
+
+        var data = file.Read();
+        // CUE4Parse opens a container package only with a game's global.utoc, so the export map is read here.
+        var exports = BitConverter.ToInt32(data, 44);
+        ulong Field(int export, int offset) => BitConverter.ToUInt64(data, exports + export * 72 + offset);
+        const int number = 20, outer = 24, cls = 32, template = 48, global = 56;
+        Assert.Equal(exports + 2 * 72, BitConverter.ToInt32(data, 48));
+        Assert.Equal(13, BitConverter.ToInt32(data, exports + number));
+        Assert.Equal(1ul << 62 | ContainerPackage.ImportHashOf("/Script/Engine.DataAsset"), Field(0, cls));
+        Assert.Equal(2ul << 62 | ContainerPackage.ImportHashOf("/Game/Other/Base.Base"), Field(0, template));
+        Assert.Equal(2ul << 62 | ContainerPackage.ImportHashOf("/Game/Test/Thing_12.Thing_12"), Field(0, global));
+        Assert.Equal(0ul, Field(1, outer));
+        Assert.Equal(ulong.MaxValue, Field(1, global));                        // not a public object
+        // The name of the package itself is split as an FName is: /Game/Test/Thing and 12 + 1.
+        Assert.Equal(13, BitConverter.ToInt32(data, 4));
+        // The inner object is serialized first, so its data comes first.
+        Assert.Equal("innerOUTER", Encoding.ASCII.GetString(data[^10..]));
+
+        var entry = provider.TryFindStoreEntry(file.ChunkId.AsPackageId());
+        Assert.NotNull(entry);
+        Assert.Equal(2, entry.ExportCount);
+        Assert.Equal([FPackageId.FromName("/Game/Other/Base").id], entry.ImportedPackages.Select(p => p.id));
+        Assert.True(File.Exists(Path.Combine(outDir, "ServerAssets-CL-14550713.pak")));
+        Assert.True(File.Exists(Path.Combine(outDir, "ServerAssets-CL-14550713.sig")));
+    }
+
+    [Fact]
+    public void FailsWhenAnImportedPackageIsNowhere()
+    {
+        var pak = Path.Combine(_root, "ServerAssets-CL-14550713.pak");
+        WritePackagePak(pak);
+        var game = Path.Combine(_root, "game");
+        Directory.CreateDirectory(game);
+        using (var w = new PakWriter(Path.Combine(game, "pakchunk0.pak"))) { w.Add("a.txt", [1]); w.Finish(); }
+        WriteContainer(Path.Combine(game, "pakchunk0.ucas"), "/Game/Other/SomethingElse");
+        Assert.Equal(3, Program.Main(["container", pak, "--game", game, "--ue", "4.26", "--out", Path.Combine(_root, "out")]));
+    }
+
+    [Fact]
+    public void ReadsBackAContainerOfManyBlocksAndFolders()
+    {
+        var big = new byte[200_000];
+        new Random(1).NextBytes(big);
+        var ucas = Path.Combine(_root, "many.ucas");
+        using (var w = new ContainerWriter(ucas))
+        {
+            for (var i = 0; i < 20; i++)
+                w.Add($"FortniteGame/Content/F{i % 3}/G{i % 2}/P{i}.uasset", Package($"/Game/F{i % 3}/G{i % 2}/P{i}", big[..(i * 10_000 + 1)]));
+            w.Finish();
+        }
+        using var provider = new PakListProvider([new FileInfo(Path.ChangeExtension(ucas, ".utoc"))], Versions);
+        provider.Initialize();
+        Assert.Equal(1, provider.Mount());
+        Assert.Equal(20, provider.Files.Count);
+        for (var i = 0; i < 20; i++)
+            Assert.Equal(big[..(i * 10_000 + 1)], provider.Files[$"FortniteGame/Content/F{i % 3}/G{i % 2}/P{i}.uasset"].Read());
+    }
+
+    [Fact]
+    public void ABuildWithoutContainersHasNone()
+    {
+        using (var w = new PakWriter(Path.Combine(_root, "pakchunk0.pak"))) { w.Add("a.txt", [1]); w.Finish(); }
+        Assert.Empty(BuildInfo.FindContainers(_root));
+    }
+
+    private static ContainerPackage Package(string name, byte[] data) => new()
+    {
+        Name = name, Id = ContainerPackage.PackageIdOf(name), Data = data, ExportBundlesSize = data.Length, ExportCount = 1, ImportedPackages = [],
+    };
+
+    private static void WriteContainer(string ucas, string package)
+    {
+        using var w = new ContainerWriter(ucas);
+        w.Add("FortniteGame/Content/" + package["/Game/".Length..] + ".uasset", Package(package, [1, 2, 3]));
+        w.Finish();
+    }
+
+    private static void WritePackagePak(string pak)
+    {
+        string[] names = ["None", "/Game/Test/Thing", "Thing", "Inner", "/Script/Engine", "DataAsset", "/Script/CoreUObject", "Package", "Class", "/Game/Other/Base", "Base"];
+        int N(string s) => Array.IndexOf(names, s);
+        byte[] Header(int total, int nameOffset, int importOffset, int exportOffset, int preloadOffset)
+        {
+            using var stream = new MemoryStream();
+            using var w = new BinaryWriter(stream);
+            void Str(string s) { if (s.Length == 0) { w.Write(0); return; } w.Write(s.Length + 1); w.Write(Encoding.ASCII.GetBytes(s + "\0")); }
+            w.Write(0x9E2A83C1); w.Write(-7); w.Write(864); w.Write(0); w.Write(0); w.Write(0); // tag, versions (unversioned), custom versions
+            w.Write(total); Str("None");
+            w.Write(0x80000000);                                                // PKG_FilterEditorOnly
+            w.Write(names.Length); w.Write(nameOffset);
+            w.Write(0); w.Write(0);                                             // gatherable text
+            w.Write(2); w.Write(exportOffset);
+            w.Write(4); w.Write(importOffset);
+            w.Write(0); w.Write(0); w.Write(0); w.Write(0); w.Write(0);         // depends, soft references, searchable names, thumbnails
+            w.Write(new byte[16]);                                              // guid
+            w.Write(1); w.Write(2); w.Write(names.Length);                      // generations
+            for (var i = 0; i < 2; i++) { w.Write(new byte[10]); Str(""); }     // engine versions
+            w.Write(0); w.Write(0); w.Write(0); w.Write(0);                     // compression, chunks, source, additional packages
+            w.Write(0); w.Write((long) total); w.Write(0); w.Write(0);          // asset registry, bulk data, world tile, chunk ids
+            w.Write(1); w.Write(preloadOffset);
+
+            var at = (int) stream.Position;
+            foreach (var n in names) { Str(n); w.Write(0); }
+            var imports = (int) stream.Position;
+            void Import(string classPackage, string cls, int outer, string name) { w.Write(N(classPackage)); w.Write(0); w.Write(N(cls)); w.Write(0); w.Write(outer); w.Write(N(name)); w.Write(0); }
+            Import("/Script/CoreUObject", "Package", 0, "/Script/Engine");      // -1
+            Import("/Script/CoreUObject", "Class", -1, "DataAsset");            // -2
+            Import("/Script/CoreUObject", "Package", 0, "/Game/Other/Base");    // -3
+            Import("/Script/Engine", "DataAsset", -3, "Base");                  // -4
+            var exports = (int) stream.Position;
+            void Export(int cls, int template, int outer, string name, int number, uint flags, long offset, int firstDependency, int serializeFirst)
+            {
+                w.Write(cls); w.Write(0); w.Write(template); w.Write(outer);
+                w.Write(N(name)); w.Write(number); w.Write(flags);
+                w.Write(5L); w.Write(offset);
+                w.Write(0); w.Write(0); w.Write(0);                             // forced, not for client, not for server
+                w.Write(new byte[16]); w.Write(0); w.Write(0); w.Write(1);      // guid, package flags, not always loaded, is asset
+                w.Write(firstDependency); w.Write(serializeFirst); w.Write(0); w.Write(0); w.Write(0);
+            }
+            Export(-2, -4, 0, "Thing", 13, 1, total, 0, 1);
+            Export(-2, 0, 1, "Inner", 0, 0, total + 5, -1, 0);
+            var preload = (int) stream.Position;
+            w.Write(2);                                                         // Thing_12 waits for Inner's data
+            w.Flush();
+            return nameOffset == 0 ? Header((int) stream.Position, at, imports, exports, preload) : stream.ToArray();
+        }
+        using var writer = new PakWriter(pak);
+        writer.Add("FortniteGame/Content/Test/Thing_12.uasset", Header(0, 0, 0, 0, 0));
+        writer.Add("FortniteGame/Content/Test/Thing_12.uexp", [.. "OUTERinner"u8, 0xC1, 0x83, 0x2A, 0x9E]);
+        writer.Finish();
+    }
+}

@@ -1,20 +1,35 @@
 using System.Collections.Concurrent;
 using CUE4Parse.FileProvider.Objects;
 using CUE4Parse.FileProvider.Vfs;
+using CUE4Parse.MappingsProvider;
 using CUE4Parse.UE4.Assets;
+using CUE4Parse.UE4.IO.Objects;
 using CUE4Parse.UE4.Versions;
 using CUE4Parse.UE4.VirtualFileSystem;
 
 namespace ServerAssetsExtractor;
 
-/// <summary>A provider over exactly the pak files given (so Core's own installed pak is never read).</summary>
+/// <summary>A provider over exactly the pak and container (.utoc) files given (so Core's own installed pak is never read).</summary>
 public sealed class PakListProvider(IEnumerable<FileInfo> paks, VersionContainer versions)
     : AbstractVfsFileProvider(versions, StringComparer.OrdinalIgnoreCase)
 {
     private readonly List<FileInfo> _paks = paks.ToList();
 
+    /// <summary>
+    /// No mappings: CUE4Parse refuses to open a package with unversioned properties (Chapter 2's) without any, though
+    /// they are only needed to read property values, which this tool never does.
+    /// </summary>
+    private sealed class NoMappings : ITypeMappingsProvider
+    {
+        public TypeMappings? MappingsForGame { get; } = new();
+        public void Load(string path, StringComparer? pathComparer = null) { }
+        public void Load(byte[] bytes, StringComparer? pathComparer = null) { }
+        public void Reload() { }
+    }
+
     public override void Initialize()
     {
+        MappingsContainer = new NoMappings();
         foreach (var pak in _paks) RegisterVfs(pak);
     }
 }
@@ -39,6 +54,12 @@ public sealed class PackageInfo
     public int GameplayExports;           // exports of gameplay classes (for levels)
     public string? GameplayExample;       // one of them, for the report
     public string? HlodImport;            // the first imported package path that marks the package as HLOD content
+
+    /// <summary>
+    /// True for a package in an IoStore container (.ucas, UE 4.26: 14.40 on). Its header isn't a .uasset's, so its bytes
+    /// can't go in a pak: the old loader can't read them, and the container loader reads no pak.
+    /// </summary>
+    public bool InContainer => Main is FIoStoreEntry;
 
     /// <summary>
     /// A navmesh export: a navmesh actor (RecastNavMesh or a subclass such as FortNavMesh or AthenaNavMesh), whose
@@ -160,12 +181,15 @@ public static class Scanner
 
         var list = byPath.Values.OrderBy(p => p.Path, StringComparer.OrdinalIgnoreCase).ToList();
         var done = 0;
+        var containerClasses = new ContainerClasses();
         Parallel.ForEach(list, new ParallelOptions { MaxDegreeOfParallelism = Math.Max(1, Environment.ProcessorCount - 1) }, pkg =>
         {
-            Classify(provider, rules, pkg);
+            if (pkg.InContainer) ClassifyContainerPackage(provider, rules, pkg, containerClasses);
+            else Classify(provider, rules, pkg);
             var n = Interlocked.Increment(ref done);
             if (n % 500 == 0 || n == list.Count) progress(n, list.Count);
         });
+        containerClasses.Resolve(rules);
         return list;
     }
 
@@ -212,6 +236,104 @@ public static class Scanner
             {
                 if (imp.OuterIndex is { IsNull: false }) continue;
                 if (rules.ImportExclusion(imp.ObjectName.Text) is { } hit) { pkg.HlodImport = imp.ObjectName.Text + " (" + hit + ")"; break; }
+            }
+        }
+        catch (Exception ex)
+        {
+            pkg.Class = "<unreadable>";
+            pkg.Error = ex.GetType().Name + ": " + ex.Message;
+        }
+    }
+
+    /// <summary>
+    /// A container package names a class of another package (a Blueprint's) only by the hash of its path. The hashes of
+    /// every scanned package's own public exports are collected here, and such classes get their names after the scan.
+    /// </summary>
+    private sealed class ContainerClasses
+    {
+        private readonly ConcurrentDictionary<ulong, string> _names = new();
+        private readonly ConcurrentBag<(PackageInfo pkg, ulong main, ulong[] others)> _waiting = [];
+
+        public void AddExport(ulong hash, string name) => _names.TryAdd(hash, name);
+        public void Wait(PackageInfo pkg, ulong main, ulong[] others) => _waiting.Add((pkg, main, others));
+
+        public void Resolve(Rules rules)
+        {
+            foreach (var (pkg, main, others) in _waiting)
+            {
+                if (main != 0) pkg.Class = NameOf(main);
+                foreach (var hash in others)
+                {
+                    var cls = NameOf(hash);
+                    pkg.ExportClasses.Add(cls);
+                    if (pkg.IsMap && rules.IsGameplayLevelClass(cls)) { pkg.GameplayExports++; pkg.GameplayExample ??= cls; }
+                }
+            }
+        }
+
+        private string NameOf(ulong hash) => _names.TryGetValue(hash, out var name) ? name : $"<class {hash:X16}>";
+    }
+
+    /// <summary>Classify for a package in an IoStore container: the same facts, from the container's package header.</summary>
+    private static void ClassifyContainerPackage(AbstractVfsFileProvider provider, Rules rules, PackageInfo pkg, ContainerClasses classes)
+    {
+        try
+        {
+            var entry = (FIoStoreEntry) pkg.Main;
+            var header = entry.IoStoreReader.ContainerHeader;
+            var data = entry.Read();
+            var package = new IoPackage(new CUE4Parse.UE4.Readers.FByteArchive(pkg.Main.Path, data, provider.Versions), header,
+                (CUE4Parse.UE4.Readers.FArchive?) null, null, provider);
+            var name = pkg.Main.NameWithoutExtension;
+            var exports = package.ExportMap;
+            var names = exports.Select(e => package.CreateFNameFromMappedName(e.ObjectName).Text).ToArray();
+
+            for (var i = 0; i < exports.Length; i++)
+                if (exports[i].GlobalImportIndex.IsPackageImport) classes.AddExport(exports[i].GlobalImportIndex.TypeAndId, names[i]);
+
+            // Null for a class of another package, named after the scan.
+            string? ClassAt(int i)
+            {
+                var idx = exports[i].ClassIndex;
+                if (idx.IsNull) return "Class";
+                if (idx.IsExport) return idx.AsExport < names.Length ? names[idx.AsExport] : "<unknown>";
+                if (idx.IsScriptImport)
+                    return provider.GlobalData is { } global && global.ScriptObjectEntriesMap.TryGetValue(idx, out var script)
+                        ? global.GlobalNameMap[(int) script.ObjectName.NameIndex].Name ?? "<unknown>" : "<unknown>";
+                return null;
+            }
+
+            int Find(Func<int, bool> f) { for (var i = 0; i < exports.Length; i++) if (f(i)) return i; return -1; }
+            var main = Find(i => names[i].Equals(name, StringComparison.OrdinalIgnoreCase));
+            if (main < 0) main = Find(i => names[i].Equals(name + "_C", StringComparison.OrdinalIgnoreCase));
+            if (main < 0) main = Find(i => exports[i].OuterIndex.IsNull && !names[i].StartsWith("Default__"));
+            if (main < 0 && exports.Length > 0) main = 0;
+            var mainClass = main < 0 ? "<no exports>" : ClassAt(main);
+            pkg.Class = mainClass ?? "<unknown>";
+
+            var others = new List<ulong>();
+            for (var i = 0; i < exports.Length; i++)
+            {
+                if (ClassAt(i) is not { } cls) { others.Add(exports[i].ClassIndex.TypeAndId); continue; }
+                pkg.ExportClasses.Add(cls);
+                if (rules.IsNavigationClass(cls))
+                {
+                    // The exports follow the header in bundle order, not at their cooked offsets: the package's tiles
+                    // are counted once, for its first navmesh export.
+                    var tiles = pkg.IsMap && PackageInfo.IsNavMeshClass(cls) && !names[i].StartsWith("Default__") && pkg.NavMeshTiles == 0
+                        ? PackageInfo.CountRecastTiles(data) : 0;
+                    pkg.Nav.Add(new NavExport(names[i], cls, (long) exports[i].CookedSerialSize, tiles));
+                }
+                if (pkg.IsMap && rules.IsGameplayLevelClass(cls)) { pkg.GameplayExports++; pkg.GameplayExample ??= cls; }
+            }
+            if (others.Count > 0 || mainClass == null)
+                classes.Wait(pkg, mainClass == null ? exports[main].ClassIndex.TypeAndId : 0, others.ToArray());
+
+            foreach (var id in provider.TryFindStoreEntry(entry.ChunkId.AsPackageId())?.ImportedPackages ?? [])
+            {
+                if (!provider.FilesById.TryGetValue(id, out var file)) continue;
+                var import = PackageInfo.ToGamePath(file.PathWithoutExtension);
+                if (rules.ImportExclusion(import) is { } hit) { pkg.HlodImport = import + " (" + hit + ")"; break; }
             }
         }
         catch (Exception ex)

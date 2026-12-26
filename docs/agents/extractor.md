@@ -8,12 +8,13 @@ the extractor" section is their guide and must match what the tool does.
 
 | File | Role |
 | --- | --- |
-| `Program.cs` | command line: the default extraction, `verify`, `filter`, `add`, options (`--out`, `--dry-run`, `--ue`, `--aes`, `--cl`, ...) |
+| `Program.cs` | command line: the default extraction, `verify`, `filter`, `add`, `container`, options (`--out`, `--dry-run`, `--ue`, `--aes`, `--cl`, ...) |
 | `BuildInfo.cs` | finds the paks, CL and engine version (`Engine/Build/Build.version`, known versions) |
 | `Keys.cs` | AES keys from `--aes`, FModel's `AppSettings.json`, or a hidden prompt. Keys are held in memory and handed to CUE4Parse only: **nothing may print, log or write a key** |
 | `Scanner.cs` | reads every package's exports and decides keep or leave out |
 | `Rules.cs`, `rules.json` | the rules (version 5): `excludeExportClasses`, `excludeBulkData`, `keepNavMeshLevels` (decided first, refused by `navMeshLevelRefuseExportClasses`), `keepLevelPaths`... The exe also carries a built-in copy of `rules.json` |
 | `PakWriter.cs` | writes the pak at the build's pak version, plain index, uncompressed entries, mount point `../../../`, and the `.sig` (chunk CRC32s per 64 KiB, zeroed master signature) |
+| `ContainerCommand.cs`, `ContainerPackage.cs`, `ContainerWriter.cs` | `container`: turns a pak's packages (`.uasset` + `.uexp`) into UE 4.26 container packages and writes the `.ucas` and `.utoc`. 14.40's loader looks a package up only in the containers' headers, so a package in a pak doesn't exist for it. Listing a build with containers works (`--dry-run`); its own container packages can't be put in a pak |
 | `Verifier.cs` | `verify`: format, hashes, readable by CUE4Parse, nothing the rules leave out, the sig, `contents.txt` |
 
 ## Rules that must hold

@@ -25,6 +25,10 @@ public static partial class Program
           ServerAssetsExtractor add <existing.pak> <files or folders...> [--out new.pak] [--force] [--ue 4.20]
                                 add loose .uasset/.uexp/.umap/.ubulk files to a copy of a pak (a folder laid out
                                 as FortniteGame/Content/..., like FModel's Export Raw Data, or <file>=<pak path>)
+          ServerAssetsExtractor container <existing.pak> --game <the PC build> --out <folder> [--package <name>] [--list <file>] [--ue 4.26]
+                                for a build that loads its packages from IoStore containers (.ucas/.utoc, 14.40 on):
+                                write the pak's packages as a container, with a pak of its other files beside it
+                                (--package, * allowed, may be given more than once: only these packages; --list: a file with one package path per line)
 
         Options:
           --out <folder>        where the pak, sig, contents.txt and report.txt go
@@ -68,6 +72,8 @@ public static partial class Program
                 return RunAdd(args[1..]);
             if (args.Length > 0 && args[0].Equals("filter", StringComparison.OrdinalIgnoreCase))
                 return RunFilter(args[1..]);
+            if (args.Length > 0 && args[0].Equals("container", StringComparison.OrdinalIgnoreCase))
+                return RunContainer(args[1..]);
             var code = RunExtract(args);
             PauseIfInteractive();
             return code;
@@ -143,6 +149,12 @@ public static partial class Program
         root = Path.GetFullPath(root.Trim().Trim('\uFEFF', '"', ' '));
         var paks = BuildInfo.FindPaks(root, out var paksDir);
         Info($"Paks folder: {paksDir} ({paks.Count} paks, {Size(paks.Sum(p => p.Length))})");
+        var containers = BuildInfo.FindContainers(paksDir);
+        if (containers.Count > 0)
+        {
+            Info($"IoStore containers: {containers.Count} ({Size(containers.Sum(c => new FileInfo(Path.ChangeExtension(c.FullName, ".ucas")).Length))})");
+            paks.AddRange(containers);
+        }
 
         // 2. Changelist, keys and engine version.
         var cl = o.Cl ?? BuildInfo.FindChangelistOnDisk(root, paksDir);
@@ -247,6 +259,9 @@ public static partial class Program
             provider.Dispose();
             return 0;
         }
+
+        if (kept.Count(p => p.InContainer) is > 0 and var inContainers)
+            throw new UserError($"{inContainers:N0} of the kept packages are in IoStore containers, whose packages can't go in a pak. Run with --dry-run to list them.");
 
         // 5. Write.
         var baseName = "ServerAssets" + (version != null ? "-" + version : "") + (cl != null ? "-CL-" + cl : "");
@@ -357,8 +372,10 @@ public static partial class Program
         }
 
         provider.PostMount();
-        Info($"Mounted {provider.MountedVfs.Count} of {paks.Count} paks{(keyOrigin != "" ? ", AES key from " + keyOrigin : ", no AES key needed")}");
-        foreach (var u in provider.UnloadedVfs)
+        // CUE4Parse reads global.utoc for its script classes and doesn't list it as mounted.
+        var mountable = paks.Count(p => !p.Name.Equals("global.utoc", StringComparison.OrdinalIgnoreCase));
+        Info($"Mounted {provider.MountedVfs.Count} of {mountable} paks{(keyOrigin != "" ? ", AES key from " + keyOrigin : ", no AES key needed")}");
+        foreach (var u in provider.UnloadedVfs.Where(u => !u.Name.Equals("global.utoc", StringComparison.OrdinalIgnoreCase)))
             Warn($"Not mounted: {u.Name} (it needs an AES key that isn't known; its files are left out)");
         if (provider.MountedVfs.Count == 0)
             throw new UserError("No pak could be mounted. Check the engine version (--ue) and the AES key.");
