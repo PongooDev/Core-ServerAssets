@@ -3,27 +3,27 @@
   "builds": {
     "14550713": {
       "version": "14.40",
-      "pak": "ServerAssets-14.40-CL-14550713.pak",
-      "url": "https://github.com/PongooDev/Core-ServerAssets/releases/download/cl-14550713/ServerAssets-14.40-CL-14550713.pak",
+      "pak": "ServerAssets-14.40-CL-14550713-2.pak",
+      "url": "https://github.com/PongooDev/Core-ServerAssets/releases/download/cl-14550713/ServerAssets-14.40-CL-14550713-2.pak",
       "sha256": "14b52bd5d3ae46f41e262369f561319ee181fb9dfac13d656c88f6fa55c3a1cd",
       "size": 264,
       "sig": {
-        "file": "ServerAssets-14.40-CL-14550713.sig",
-        "url": "https://github.com/PongooDev/Core-ServerAssets/releases/download/cl-14550713/ServerAssets-14.40-CL-14550713.sig",
+        "file": "ServerAssets-14.40-CL-14550713-2.sig",
+        "url": "https://github.com/PongooDev/Core-ServerAssets/releases/download/cl-14550713/ServerAssets-14.40-CL-14550713-2.sig",
         "sha256": "0d49084f49d205352be3f158bc206a9c8c660c9c9c958da4b019ad420fec1840",
         "size": 72
       },
       "utoc": {
-        "file": "ServerAssets-14.40-CL-14550713.utoc",
-        "url": "https://github.com/PongooDev/Core-ServerAssets/releases/download/cl-14550713/ServerAssets-14.40-CL-14550713.utoc",
-        "sha256": "24d876c9b8b8bba2bc883a788fc390a891aa1505b8f55bcaca4b57a630105311",
-        "size": 2935703
+        "file": "ServerAssets-14.40-CL-14550713-2.utoc",
+        "url": "https://github.com/PongooDev/Core-ServerAssets/releases/download/cl-14550713/ServerAssets-14.40-CL-14550713-2.utoc",
+        "sha256": "d490d7e4a68b1468dba484511a41e8f869c89aa882da87b94fe8dc4bdfd1ac78",
+        "size": 2962244
       },
       "ucas": {
-        "file": "ServerAssets-14.40-CL-14550713.ucas",
-        "url": "https://github.com/PongooDev/Core-ServerAssets/releases/download/cl-14550713/ServerAssets-14.40-CL-14550713.ucas",
-        "sha256": "8badffdab71f361aa19d4369e5cf24a75a991e5715718bbcee56e0708f954da5",
-        "size": 99248768
+        "file": "ServerAssets-14.40-CL-14550713-2.ucas",
+        "url": "https://github.com/PongooDev/Core-ServerAssets/releases/download/cl-14550713/ServerAssets-14.40-CL-14550713-2.ucas",
+        "sha256": "426f34b520cf841e295d2eadfb95f67293a02dba2bd34e01f21694e4410c4026",
+        "size": 102276832
       },
       "contents": [
         "/Game/AIDirector/AIDirector_Fortnite",
