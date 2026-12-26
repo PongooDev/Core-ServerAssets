@@ -612,4 +612,6 @@ All contributions are voluntary. Sponsorship does not provide exclusive function
 Thank you for supporting Core! ❤️
 
 ### Credits:
-- Thanks to andrew (andr1ww_) for discovering xbox builds have serverassets.
+- Andrew (andr1ww_) for discovering xbox builds have serverassets.
+- MrWallio and 90sNath for getting the server assets
+- MrPodge6 for making sigs for the paks
