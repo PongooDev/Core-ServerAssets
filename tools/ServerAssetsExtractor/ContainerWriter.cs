@@ -22,10 +22,19 @@ public sealed class ContainerWriter : IDisposable
     private readonly List<(byte[] id, long offset, long length, byte[] hash, string? path)> _chunks = [];
     private readonly List<(long offset, int size)> _blocks = [];
     private readonly List<ContainerPackage> _packages = [];
+    private readonly IReadOnlySet<ulong> _redirected;
+    private readonly List<(ulong from, ulong to)> _redirects = [];
 
-    /// <summary>The container's id is made from its name, as UnrealPak does: no two mounted containers may share one.</summary>
-    public ContainerWriter(string ucasPath)
+    /// <summary>
+    /// The container's id is made from its name, as UnrealPak does: no two mounted containers may share one.
+    /// The packages in <paramref name="redirected"/> (by the game's ids) get ids of their own, and the header redirects the game's to
+    /// them, as Epic's patches do. Under the game's id, a package that is in two containers gets its data from the one mounted with the
+    /// higher order but its store entry (how many exports it has) from the one whose header is read first, in any order: when that's
+    /// the game's, a package with more exports than the game's crashes the loader (14.40 to 15.10, FPackageStore::LoadContainers).
+    /// </summary>
+    public ContainerWriter(string ucasPath, IReadOnlySet<ulong>? redirected = null)
     {
+        _redirected = redirected ?? new HashSet<ulong>();
         _ucas = new FileStream(ucasPath, FileMode.CreateNew, FileAccess.Write, FileShare.None, 1 << 20);
         _utocPath = Path.ChangeExtension(ucasPath, ".utoc");
         _containerId = ContainerPackage.PackageIdOf(Path.GetFileNameWithoutExtension(ucasPath));
@@ -33,12 +42,38 @@ public sealed class ContainerWriter : IDisposable
 
     public int Count => _packages.Count;
 
+    /// <summary>The SHA-256 of the last package added, as it was written.</summary>
+    public byte[] LastHash { get; private set; } = [];
+
     /// <summary>Adds a package; <paramref name="path"/> is its pak path with the extension, for the directory index.</summary>
     public void Add(string path, ContainerPackage package)
     {
-        AddChunk(package.Id, ExportBundleData, package.Data, path);
-        _packages.Add(package with { Data = [] });
+        if (_redirected.Contains(package.Id)) _redirects.Add((package.Id, IdFor(package.Id)));
+        // The graph data names the imported packages by their ids, as the store entry does.
+        var data = (byte[]) package.Data.Clone();
+        if (_redirected.Count > 0)
+            foreach (var at in ContainerPackage.GraphPackages(data)) BitConverter.TryWriteBytes(data.AsSpan(at), IdFor(BitConverter.ToUInt64(data, at)));
+        LoadOnClients(data);
+        AddChunk(IdFor(package.Id), ExportBundleData, data, path);
+        LastHash = SHA256.HashData(data);
+        _packages.Add(package with { Id = IdFor(package.Id), Data = [], ImportedPackages = package.ImportedPackages.Select(IdFor).ToArray() });
     }
+
+    /// <summary>
+    /// Clears EExportFilterFlags::NotForClient. Core's servers run the client's executable, whose loader leaves such an export out
+    /// without a word, and in 15.10's console build every server-only object has it (the location volumes, the prefabs' actors, the
+    /// AI director); none had it up to 14.60.
+    /// </summary>
+    private static void LoadOnClients(byte[] data)
+    {
+        const int exportSize = 72, filterFlagsAt = 68; // FExportMapEntry; FPackageSummary's ExportMapOffset at 44, ExportBundlesOffset at 48
+        const byte notForClient = 1;
+        for (var at = BitConverter.ToInt32(data, 44); at < BitConverter.ToInt32(data, 48); at += exportSize)
+            if (data[at + filterFlagsAt] == notForClient) data[at + filterFlagsAt] = 0;
+    }
+
+    /// <summary>The id a package has in this container.</summary>
+    public ulong IdFor(ulong id) => _redirected.Contains(id) ? ContainerPackage.PackageIdOf($"/CoreServerAssets/{id:x16}") : id;
 
     private void AddChunk(ulong id, byte type, byte[] data, string? path)
     {
@@ -122,7 +157,8 @@ public sealed class ContainerWriter : IDisposable
         }
         foreach (var p in _packages) foreach (var id in p.ImportedPackages) w.Write(id);
         w.Write(0);                          // localized packages
-        w.Write(0);                          // package redirects
+        w.Write(_redirects.Count);
+        foreach (var (from, to) in _redirects) { w.Write(from); w.Write(to); }
         w.Flush();
         return stream.ToArray();
     }

@@ -15,6 +15,7 @@ the extractor" section is their guide and must match what the tool does.
 | `Rules.cs`, `rules.json` | the rules (version 6): `excludeExportClasses`, `excludeBulkData`, `keepNavMeshLevels` (decided first, refused by `navMeshLevelRefuseExportClasses`), `keepLevelPaths`... The exe also carries a built-in copy of `rules.json` |
 | `PakWriter.cs` | writes the pak at the build's pak version, plain index, uncompressed entries, mount point `../../../`, and the `.sig` (chunk CRC32s per 64 KiB, zeroed master signature) |
 | `ContainerCommand.cs`, `ContainerPackage.cs`, `ContainerWriter.cs` | `container`: turns a pak's packages (`.uasset` + `.uexp`) into UE 4.26 container packages and writes the `.ucas` and `.utoc`. 14.40's loader looks a package up only in the containers' headers, so a package in a pak doesn't exist for it. Listing a build with containers works (`--dry-run`); its own container packages can't be put in a pak |
+| `ContainerSource.cs` | `container` with one or more `.utoc` of one build: copies their packages with the game's ids. The writer gives every package an id of its own and redirects the game's to it (the loader takes a package's store entry from whichever container's header it reads first), and clears `EExportFilterFlags::NotForClient`: from 15.10 the console build marks its server-only objects with it, and the client's executable, which Core's servers run, leaves those out without a word |
 | `Verifier.cs` | `verify`: format, hashes, readable by CUE4Parse, nothing the rules leave out, the sig, `contents.txt` |
 
 ## Rules that must hold

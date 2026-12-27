@@ -1,4 +1,5 @@
 using System.Text;
+using CUE4Parse.UE4.IO;
 using CUE4Parse.UE4.IO.Objects;
 using CUE4Parse.UE4.Versions;
 using ServerAssetsExtractor;
@@ -42,7 +43,9 @@ public sealed class ContainerTests : IDisposable
         provider.PostMount();
         var file = Assert.IsType<FIoStoreEntry>(Assert.Single(provider.Files.Values));
         Assert.Equal("FortniteGame/Content/Test/Thing_12.uasset", file.Path);
-        Assert.Equal(FPackageId.FromName("/Game/Test/Thing_12").id, file.ChunkId.ChunkId);
+        // An id of its own, which the header redirects the game's to.
+        Assert.Equal(new Dictionary<ulong, ulong> { [file.ChunkId.ChunkId] = FPackageId.FromName("/Game/Test/Thing_12").id }, RedirectsOf(Path.Combine(outDir, "ServerAssets-CL-14550713.utoc")));
+        Assert.NotEqual(FPackageId.FromName("/Game/Test/Thing_12").id, file.ChunkId.ChunkId);
 
         var data = file.Read();
         // CUE4Parse opens a container package only with a game's global.utoc, so the export map is read here.
@@ -172,12 +175,12 @@ public sealed class ContainerTests : IDisposable
     public void ReadsBackAContainerOfManyBlocksAndFolders()
     {
         var big = new byte[200_000];
-        new Random(1).NextBytes(big);
+        new Random(1).NextBytes(big.AsSpan(64)); // after a package summary without exports
         var ucas = Path.Combine(_root, "many.ucas");
         using (var w = new ContainerWriter(ucas))
         {
             for (var i = 0; i < 20; i++)
-                w.Add($"FortniteGame/Content/F{i % 3}/G{i % 2}/P{i}.uasset", Package($"/Game/F{i % 3}/G{i % 2}/P{i}", big[..(i * 10_000 + 1)]));
+                w.Add($"FortniteGame/Content/F{i % 3}/G{i % 2}/P{i}.uasset", Package($"/Game/F{i % 3}/G{i % 2}/P{i}", big[..(i * 10_000 + 64)]));
             w.Finish();
         }
         using var provider = new PakListProvider([new FileInfo(Path.ChangeExtension(ucas, ".utoc"))], Versions);
@@ -185,7 +188,66 @@ public sealed class ContainerTests : IDisposable
         Assert.Equal(1, provider.Mount());
         Assert.Equal(20, provider.Files.Count);
         for (var i = 0; i < 20; i++)
-            Assert.Equal(big[..(i * 10_000 + 1)], provider.Files[$"FortniteGame/Content/F{i % 3}/G{i % 2}/P{i}.uasset"].Read());
+            Assert.Equal(big[..(i * 10_000 + 64)], provider.Files[$"FortniteGame/Content/F{i % 3}/G{i % 2}/P{i}.uasset"].Read());
+    }
+
+    [Fact]
+    public void RedirectedPackagesNameEachOtherByTheirNewIds()
+    {
+        ulong a = ContainerPackage.PackageIdOf("/Game/A"), b = ContainerPackage.PackageIdOf("/Game/B"), game = ContainerPackage.PackageIdOf("/Game/Other/Base");
+        // Only the graph data: where it is, two packages waited for, no arcs.
+        var data = new byte[88];
+        BitConverter.TryWriteBytes(data.AsSpan(52), 60);
+        BitConverter.TryWriteBytes(data.AsSpan(60), 2);
+        BitConverter.TryWriteBytes(data.AsSpan(64), b);
+        BitConverter.TryWriteBytes(data.AsSpan(76), game);
+        var ucas = Path.Combine(_root, "own.ucas");
+        ulong newA, newB;
+        using (var w = new ContainerWriter(ucas, new HashSet<ulong> { a, b }))
+        {
+            w.Add("FortniteGame/Content/A.uasset", Package("/Game/A", data) with { ImportedPackages = [b, game] });
+            w.Add("FortniteGame/Content/B.uasset", Package("/Game/B", new byte[64]));
+            w.Finish();
+            (newA, newB) = (w.IdFor(a), w.IdFor(b));
+        }
+        Assert.Equal(new Dictionary<ulong, ulong> { [newA] = a, [newB] = b }, RedirectsOf(Path.ChangeExtension(ucas, ".utoc")));
+        using var provider = new PakListProvider([new FileInfo(Path.ChangeExtension(ucas, ".utoc"))], Versions);
+        provider.Initialize();
+        provider.Mount();
+        var file = (FIoStoreEntry) provider.Files["FortniteGame/Content/A.uasset"];
+        Assert.Equal(newA, file.ChunkId.ChunkId);
+        var written = file.Read();
+        Assert.Equal((newB, game), (BitConverter.ToUInt64(written, 64), BitConverter.ToUInt64(written, 76)));
+        Assert.Equal([newB, game], provider.TryFindStoreEntry(file.ChunkId.AsPackageId())!.ImportedPackages.Select(i => i.id));
+    }
+
+    [Fact]
+    public void ServerOnlyExportsLoadInTheClientsExecutable()
+    {
+        // Only the export map: three exports, for everyone, not for a client and not for a server.
+        var data = new byte[60 + 3 * 72];
+        BitConverter.TryWriteBytes(data.AsSpan(44), 60);
+        BitConverter.TryWriteBytes(data.AsSpan(48), data.Length);
+        BitConverter.TryWriteBytes(data.AsSpan(52), 60);
+        (data[60 + 72 + 68], data[60 + 144 + 68]) = (1, 2);
+        var ucas = Path.Combine(_root, "own.ucas");
+        using (var w = new ContainerWriter(ucas))
+        {
+            w.Add("FortniteGame/Content/A.uasset", Package("/Game/A", data));
+            w.Finish();
+        }
+        using var provider = new PakListProvider([new FileInfo(Path.ChangeExtension(ucas, ".utoc"))], Versions);
+        provider.Initialize();
+        provider.Mount();
+        data[60 + 72 + 68] = 0;
+        Assert.Equal(data, provider.Files["FortniteGame/Content/A.uasset"].Read());
+    }
+
+    private static Dictionary<ulong, ulong> RedirectsOf(string utoc)
+    {
+        using var reader = new IoStoreReader(new FileInfo(utoc), EIoStoreTocReadOptions.ReadDirectoryIndex, Versions);
+        reader.Mount(StringComparer.OrdinalIgnoreCase);
+        return ContainerSource.Redirects(reader.Read(reader.TocResource.ChunkIds.First(c => c.ChunkType == 10)));
     }
 
     [Fact]
@@ -273,7 +335,7 @@ public sealed class ContainerTests : IDisposable
     private static void WriteContainer(string ucas, string package, ulong[]? imports = null)
     {
         using var w = new ContainerWriter(ucas);
-        w.Add("FortniteGame/Content/" + package["/Game/".Length..] + ".uasset", Package(package, [1, 2, 3]) with { ImportedPackages = imports ?? [] });
+        w.Add("FortniteGame/Content/" + package["/Game/".Length..] + ".uasset", Package(package, new byte[64]) with { ImportedPackages = imports ?? [] });
         w.Finish();
     }
 

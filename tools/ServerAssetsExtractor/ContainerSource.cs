@@ -14,6 +14,7 @@ public sealed class ContainerSource : IDisposable
     private readonly Dictionary<ulong, FFilePackageStoreEntry> _entries = [];
     private readonly Dictionary<ulong, byte[]> _hashes = [];
     private readonly HashSet<ulong> _bulk = [];
+    private readonly HashSet<ulong> _localized = [];
     private readonly Dictionary<ulong, ulong> _redirectedFrom;
 
     public ContainerSource(FileInfo utoc, EGame engine)
@@ -23,7 +24,7 @@ public sealed class ContainerSource : IDisposable
         var header = _reader.ContainerHeader ?? throw new InvalidDataException($"{utoc.Name} has no container header");
         for (var i = 0; i < header.PackageIds.Length; i++) _entries[header.PackageIds[i].id] = header.StoreEntries[i];
         var toc = _reader.TocResource;
-        _redirectedFrom = Redirects(_reader.Read(toc.ChunkIds.First(c => c.ChunkType == ContainerHeader)));
+        _redirectedFrom = Redirects(_reader.Read(toc.ChunkIds.First(c => c.ChunkType == ContainerHeader)), _localized);
         // The table ends with each chunk's FIoStoreTocEntryMeta: a 32-byte hash (SHA1 and zeros) and flags. CUE4Parse reads
         // them at the directory index's place, which comes before them.
         using var table = utoc.OpenRead();
@@ -46,7 +47,7 @@ public sealed class ContainerSource : IDisposable
     /// to the game's ids, so nothing has to be redirected. CUE4Parse doesn't read the redirects.
     /// The header: id, package count, names, name hashes, package ids, store entries, localized packages, redirects.
     /// </summary>
-    public static Dictionary<ulong, ulong> Redirects(byte[] header)
+    public static Dictionary<ulong, ulong> Redirects(byte[] header, HashSet<ulong>? localized = null)
     {
         using var r = new BinaryReader(new MemoryStream(header));
         void Skip(long bytes) => r.BaseStream.Position += bytes;
@@ -55,9 +56,20 @@ public sealed class ContainerSource : IDisposable
         Skip(r.ReadUInt32());
         Skip(r.ReadUInt32() * 8L);
         Skip(r.ReadUInt32());
-        if (r.ReadUInt32() != 0) throw new InvalidDataException("the container has localized packages, which this command doesn't copy");
+        // Per culture (an FString) the packages with a localized one, and that one's id.
+        for (var cultures = r.ReadUInt32(); cultures > 0; cultures--)
+        {
+            var length = r.ReadInt32();
+            Skip(length < 0 ? -2L * length : length);
+            for (var pairs = r.ReadUInt32() * 2L; pairs > 0; pairs--)
+            {
+                var id = r.ReadUInt64();
+                localized?.Add(id);
+            }
+        }
         var redirects = new Dictionary<ulong, ulong>();
         for (var count = r.ReadUInt32(); count > 0; count--) { var from = r.ReadUInt64(); redirects[r.ReadUInt64()] = from; }
+        if (header.AsSpan((int) r.BaseStream.Position).ContainsAnyExcept((byte) 0)) throw new InvalidDataException("the container's header has another form than this command knows");
         return redirects;
     }
 
@@ -68,6 +80,7 @@ public sealed class ContainerSource : IDisposable
     public ContainerPackage Read(PackageInfo info, byte[]? other = null)
     {
         var id = ((FIoStoreEntry) info.Main).ChunkId;
+        if (_localized.Contains(id.ChunkId)) throw new InvalidDataException("it is a localized package, or has one, which this command doesn't copy");
         var gameId = GameId(id.ChunkId);
         if (gameId != ContainerPackage.PackageIdOf(info.GamePath)) throw new InvalidDataException("its id isn't its name's, and no redirect leads to it");
         var data = _reader.Read(id);
