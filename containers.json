@@ -221,14 +221,14 @@
       "utoc": {
         "file": "ServerAssets-15.10-CL-15014719.utoc",
         "url": "https://github.com/PongooDev/Core-ServerAssets/releases/download/cl-15014719/ServerAssets-15.10-CL-15014719.utoc",
-        "sha256": "28432e12f85577a1c25072948a9a8d54213a359f2cd1d804f173492d925651d2",
+        "sha256": "821204a2dc86f9906e0b58ddccb72118405730edf2e2c1393ea28f5cfd80b439",
         "size": 3164019
       },
       "ucas": {
         "file": "ServerAssets-15.10-CL-15014719.ucas",
         "url": "https://github.com/PongooDev/Core-ServerAssets/releases/download/cl-15014719/ServerAssets-15.10-CL-15014719.ucas",
-        "sha256": "c4ec1447671697965741ab920fe75382bf18f5c53fd706bfe0fa383647ce3268",
-        "size": 242189168
+        "sha256": "4c7529a94e6e66107ba4c9f47ca5b61f78accb5ef0fa0263f848f8e779bbf489",
+        "size": 242189008
       },
       "contents": [
         "/Game/AIDirector/AIDirector_Fortnite",
