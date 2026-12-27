@@ -162,6 +162,26 @@ public sealed class ContainerTests : IDisposable
         Assert.Contains("import them back", Run("container", pak, "--game", game, "--ue", "4.26", "--out", outDir).output);
     }
 
+    [Theory]
+    [InlineData(2, true)]   // as many exports as ours: it keeps the game's id
+    [InlineData(1, false)]
+    public void APackageTheGameWaitsForKeepsTheGamesId(int gameExports, bool keeps)
+    {
+        var (pak, game, outDir) = Setup();
+        var thing = ContainerPackage.PackageIdOf("/Game/Test/Thing_12");
+        using (var w = new ContainerWriter(Path.Combine(game, "pakchunk1.ucas")))
+        {
+            w.Add("FortniteGame/Content/Test/Thing_12.uasset", Package("/Game/Test/Thing_12", new byte[64]) with { ExportCount = gameExports });
+            w.Add("FortniteGame/Content/Test/Child.uasset", Package("/Game/Test/Child", new byte[64]) with { ImportedPackages = [thing] });
+            w.Finish();
+        }
+        var (code, output) = Run("container", pak, "--game", game, "--ue", "4.26", "--out", outDir, "--name", "Kept");
+        Assert.Equal(0, code);
+        var redirects = RedirectsOf(Path.Combine(outDir, "Kept.utoc"));
+        if (keeps) Assert.Empty(redirects); else Assert.Equal(thing, Assert.Single(redirects).Value);
+        Assert.Equal(!keeps, output.Contains("don't wait for it"));
+    }
+
     [Fact]
     public void NeverWritesIntoTheGame()
     {

@@ -88,11 +88,13 @@ public static partial class Program
         gameProvider.Mount();
         gameProvider.PostMount();
         var bundles = new Dictionary<ulong, int>();
+        var exports = new Dictionary<ulong, int>();
         var gameImports = new Dictionary<ulong, FPackageId[]>();
         foreach (var header in gameProvider.MountedVfs.OfType<IoStoreReader>().Select(r => r.ContainerHeader).OfType<FIoContainerHeader>())
             for (var i = 0; i < header.PackageIds.Length; i++)
             {
                 bundles[header.PackageIds[i].id] = header.StoreEntries[i].ExportBundleCount;
+                exports[header.PackageIds[i].id] = header.StoreEntries[i].ExportCount;
                 gameImports[header.PackageIds[i].id] = header.StoreEntries[i].ImportedPackages;
             }
         // global.utoc holds the script classes, no packages, and is never listed as mounted.
@@ -140,16 +142,32 @@ public static partial class Program
         var ownBundles = new Dictionary<ulong, int>();
         var waits = new List<(ulong package, ulong import, int bundle)>();
         var replaced = 0;
-        using (var w = new ContainerWriter(ucas, ours))
+        ContainerPackage Convert(PackageInfo p)
+        {
+            try { return SourceOf(p)?.Read(p, other.TryGetValue(p.Main.Path, out var file) ? File.ReadAllBytes(file) : null) ?? ContainerPackage.FromPak(p, provider, id => ours.Contains(id) ? 1 : bundles.GetValueOrDefault(id, 1)); }
+            catch (Exception e) when (e is not OutOfMemoryException)
+            {
+                throw new UserError($"{p.GamePath} can't be {(fromContainer ? "copied" : "converted")}: it is damaged, or not cooked for {BuildInfo.UeName(engine)} ({e.Message})");
+            }
+        }
+        // The game's packages that aren't here name what they wait for by the game's ids in their graph data, which the loader doesn't
+        // redirect: they would be made before the package they import (15.10's Papaya_GameMode before its parent class
+        // Playspace_GameMode_C, so Party Royale had no game mode). One of the game's own size needs no id of its own (ContainerWriter).
+        var waitedFor = gameImports.Where(g => !ours.Contains(g.Key)).SelectMany(g => g.Value).Select(i => i.id).Where(ours.Contains).ToHashSet();
+        var keepsId = new HashSet<ulong>();
+        foreach (var p in packages.Where(p => waitedFor.Contains(ContainerPackage.PackageIdOf(p.GamePath))))
+        {
+            var c = Convert(p);
+            if (!exports.TryGetValue(c.Id, out var had)) continue;
+            if (c.ExportCount == had && c.BundleCount == bundles[c.Id]) keepsId.Add(c.Id);
+            else Warn($"{p.GamePath} has {c.ExportCount} exports, the game's has {had}: the game's packages that import it don't wait for it");
+        }
+        if (keepsId.Count > 0) Info($"{keepsId.Count:N0} packages keep the game's id, for the game's packages that wait for them");
+        using (var w = new ContainerWriter(ucas, ours.Except(keepsId).ToHashSet()))
         {
             foreach (var p in packages)
             {
-                ContainerPackage c;
-                try { c = SourceOf(p)?.Read(p, other.TryGetValue(p.Main.Path, out var file) ? File.ReadAllBytes(file) : null) ?? ContainerPackage.FromPak(p, provider, id => ours.Contains(id) ? 1 : bundles.GetValueOrDefault(id, 1)); }
-                catch (Exception e) when (e is not OutOfMemoryException)
-                {
-                    throw new UserError($"{p.GamePath} can't be {(fromContainer ? "copied" : "converted")}: it is damaged, or not cooked for {BuildInfo.UeName(engine)} ({e.Message})");
-                }
+                var c = Convert(p);
                 w.Add(p.Main.Path, c);
                 hashes[p.Main.Path] = w.LastHash;
                 ownBundles[c.Id] = c.BundleCount;
